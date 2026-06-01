@@ -56,8 +56,48 @@ module line_buffer #(
         end
     end
 
-    assign line_out     = '0;
-    assign window_ready = 1'b0;
+    reg [CNT_LINE:0] lines_filled;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            lines_filled <= '0;
+        end else if (frame_start) begin
+            lines_filled <= '0;
+        end else if (pixel_in_valid && col_last) begin
+            if (lines_filled < LINES)
+                lines_filled <= lines_filled + 1'b1;
+        end
+    end
+
+    assign window_ready = (lines_filled >= CNT_LINE'(2));
+
+    wire [CNT_LINE-1:0] oldest_line;
+    wire [CNT_LINE-1:0] middle_line;
+
+    assign oldest_line = (wr_line >= 2)       ? (wr_line - 2) :
+                         (wr_line == 1)       ? (LINES - 1)  :
+                         (LINES - 2);
+
+    assign middle_line = (wr_line >= 1) ? (wr_line - 1) : (LINES - 1);
+
+    wire [CNT_COL-1:0] rd_col;
+    assign rd_col = wr_col;
+
+    wire [ADDR_BITS-1:0] rd_addr_oldest;
+    wire [ADDR_BITS-1:0] rd_addr_middle;
+
+    assign rd_addr_oldest = oldest_line * H_RES + rd_col;
+    assign rd_addr_middle = middle_line * H_RES + rd_col;
+
+    wire [WIDTH-1:0] ram_rd_oldest;
+    wire [WIDTH-1:0] ram_rd_middle;
+
+    assign ram_rd_oldest = line_buf_ram[rd_addr_oldest];
+    assign ram_rd_middle = line_buf_ram[rd_addr_middle];
+
+    assign line_out[0] = window_ready ? ram_rd_oldest : {WIDTH{1'b0}};
+    assign line_out[1] = window_ready ? ram_rd_middle : {WIDTH{1'b0}};
+    assign line_out[2] = window_ready ? pixel_in     : {WIDTH{1'b0}};
 
 endmodule
 
