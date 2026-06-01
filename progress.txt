@@ -42,3 +42,12 @@
         Placeholder identity pass-through (centre tap = +1, all others = 0)
         Clean elaboration with iverilog 13.0 -Wall -g2012
         File: rtl/cnn_kernel_3x3.v (new, ~1.7 KB)
+
+2026-06-02  US-016  PASS  Instantiated 9 ternary_mac.v instances in cnn_kernel_3x3.v
+        Created rtl/ternary_mac.v: combinational multiply, zero-DSP, multiplier-free
+        Interface: pixel [WIDTH-1:0] (unsigned), weight [1:0] (signed), result [WIDTH:0] (signed)
+        Weight = +1 → +pixel, -1 → -pixel, 0 → zero (pure LUT mapping)
+        Nine instances (u_mac_r0c0 through u_mac_r2c2) with row-major pixel→weight mapping
+        mac_out [0:8] intermediate wires declared; accumulation deferred to US-017
+        Clean elaboration: iverilog -Wall -g2012, zero warnings
+        Files: rtl/ternary_mac.v (new), rtl/cnn_kernel_3x3.v (updated)

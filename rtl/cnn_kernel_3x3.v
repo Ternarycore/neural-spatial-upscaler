@@ -38,15 +38,69 @@ module cnn_kernel_3x3 #(
     localparam signed [1:0] W_R2C1 = 2'sd0;
     localparam signed [1:0] W_R2C2 = 2'sd0;
 
-    // Skeleton: register the input window and drive identity pass-through.
-    // US-016 will instantiate nine ternary_mac.v instances here;
-    // US-017 will accumulate and clamp their outputs.
+    // US-016: Nine ternary_mac instances — one per kernel position.
+    // Row-major order matching pixel_window[8:0] and localparam weights.
+    wire signed [WIDTH:0] mac_out [0:8];
+
+    // Row 0
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r0c0 (
+        .pixel (pixel_window[0]),
+        .weight(W_R0C0),
+        .result(mac_out[0])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r0c1 (
+        .pixel (pixel_window[1]),
+        .weight(W_R0C1),
+        .result(mac_out[1])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r0c2 (
+        .pixel (pixel_window[2]),
+        .weight(W_R0C2),
+        .result(mac_out[2])
+    );
+
+    // Row 1
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r1c0 (
+        .pixel (pixel_window[3]),
+        .weight(W_R1C0),
+        .result(mac_out[3])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r1c1 (
+        .pixel (pixel_window[4]),
+        .weight(W_R1C1),
+        .result(mac_out[4])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r1c2 (
+        .pixel (pixel_window[5]),
+        .weight(W_R1C2),
+        .result(mac_out[5])
+    );
+
+    // Row 2
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r2c0 (
+        .pixel (pixel_window[6]),
+        .weight(W_R2C0),
+        .result(mac_out[6])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r2c1 (
+        .pixel (pixel_window[7]),
+        .weight(W_R2C1),
+        .result(mac_out[7])
+    );
+    ternary_mac #(.WIDTH(WIDTH)) u_mac_r2c2 (
+        .pixel (pixel_window[8]),
+        .weight(W_R2C2),
+        .result(mac_out[8])
+    );
+
+    // Placeholder output: centre pixel pass-through.
+    // US-017 will sum mac_out[0:8] and clamp to [0, 255].
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             kernel_out       <= {WIDTH{1'b0}};
             kernel_out_valid <= 1'b0;
         end else begin
-            kernel_out       <= pixel_window[4];  // centre pixel (row 1, col 1) — placeholder
+            kernel_out       <= pixel_window[4];
             kernel_out_valid <= 1'b1;
         end
     end

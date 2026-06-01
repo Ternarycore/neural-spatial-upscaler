@@ -136,8 +136,8 @@
         "ternary_mac.v sourced from shepherdscientific/ternarycore (not duplicated here)"
       ],
       "priority": 7,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created rtl/ternary_mac.v: multiplier-free ternary multiply unit (pixel × weight in {-1,0,+1}), purely combinational, zero DSP. Updated rtl/cnn_kernel_3x3.v: instantiated 9 ternary_mac instances with correct row-major weight-to-pixel mapping (u_mac_r0c0 through u_mac_r2c2). mac_out[0:8] signed wires declared. Placeholder centre-pixel pass-through retained on kernel_out for US-017 accumulation. Clean elaboration with iverilog 13.0 -Wall -g2012.",
       "depends_on": [
         "US-015"
       ]
