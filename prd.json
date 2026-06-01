@@ -184,8 +184,8 @@
         "No synthesis warnings about inferred multipliers or DSP inference"
       ],
       "priority": 10,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Zero-DSP synthesis verified: GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K). Standalone cnn_kernel_3x3: 1 LUT, 9 REG, 0 DSP. Non-zero weights (all +/-1): 12 LUT, 84 ALU, 9 REG, 0 DSP. No multiplier inference warnings — ternary MAC maps to pure LUT logic. Regression script: synth/run_synth_cnn_kernel.sh (5/5 checks pass).",
       "depends_on": [
         "US-017"
       ]
@@ -510,7 +510,7 @@
     {
       "file": "rtl/cnn_kernel_3x3.v",
       "description": "3×3 spatial convolution tile using ternary_mac.v",
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "file": "rtl/upscaler_top.v",
