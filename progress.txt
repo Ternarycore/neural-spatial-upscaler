@@ -1,0 +1,7 @@
+# Progress Log — Neural Spatial Upscaler Module
+# Automatically updated by Ralph agent loop
+
+2026-06-01  US-010  PASS  Created rtl/line_buffer.v module skeleton
+       Parameters: WIDTH=8, HEIGHT=240, LINES=3
+       Ports: clk, rst_n, pixel_in[7:0], pixel_in_valid, line_out[2:0][7:0], window_ready
+       File: rtl/line_buffer.v (753 bytes)

@@ -7,11 +7,18 @@
   "description": "Real-time 240p→1080p spatial super-resolution FPGA module using ternary CNN kernels on Gowin Tang Nano fabric. No external DDR, no CPU softcore, single-clock-cycle pipeline.",
   "codename": "upscaler",
   "platform": "TernaryCore Edge AI",
-  "hardware_targets": ["Gowin Tang Nano 9K", "Gowin Tang Nano 20K"],
-  "msrp_range_usd": [15, 25],
+  "hardware_targets": [
+    "Gowin Tang Nano 9K",
+    "Gowin Tang Nano 20K"
+  ],
+  "msrp_range_usd": [
+    15,
+    25
+  ],
   "campaign": "Crowd Supply",
-  "agents": ["engineering-software-architect"],
-
+  "agents": [
+    "engineering-software-architect"
+  ],
   "markets": [
     {
       "id": "retro_gaming",
@@ -24,7 +31,6 @@
       "description": "Real-time reconstruction of low-bandwidth compressed video streams at the ground station receiver."
     }
   ],
-
   "userStories": [
     {
       "id": "US-010",
@@ -36,8 +42,8 @@
         "Compiles cleanly in Gowin Designer (elaboration step, no synthesis needed yet)"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Module skeleton created with parameterised WIDTH=8, HEIGHT=240, LINES=3. Ports: clk, rst_n, pixel_in, pixel_in_valid, line_out[2:0][WIDTH-1:0], window_ready."
     },
     {
       "id": "US-011",
@@ -51,7 +57,9 @@
       "priority": 2,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-010"]
+      "depends_on": [
+        "US-010"
+      ]
     },
     {
       "id": "US-012",
@@ -66,7 +74,9 @@
       "priority": 3,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-011"]
+      "depends_on": [
+        "US-011"
+      ]
     },
     {
       "id": "US-013",
@@ -80,7 +90,9 @@
       "priority": 4,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-012"]
+      "depends_on": [
+        "US-012"
+      ]
     },
     {
       "id": "US-014",
@@ -94,7 +106,9 @@
       "priority": 5,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-013"]
+      "depends_on": [
+        "US-013"
+      ]
     },
     {
       "id": "US-015",
@@ -108,7 +122,9 @@
       "priority": 6,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-012"]
+      "depends_on": [
+        "US-012"
+      ]
     },
     {
       "id": "US-016",
@@ -122,7 +138,9 @@
       "priority": 7,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-015"]
+      "depends_on": [
+        "US-015"
+      ]
     },
     {
       "id": "US-017",
@@ -136,7 +154,9 @@
       "priority": 8,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-016"]
+      "depends_on": [
+        "US-016"
+      ]
     },
     {
       "id": "US-018",
@@ -150,7 +170,9 @@
       "priority": 9,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-017"]
+      "depends_on": [
+        "US-017"
+      ]
     },
     {
       "id": "US-019",
@@ -164,7 +186,9 @@
       "priority": 10,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-017"]
+      "depends_on": [
+        "US-017"
+      ]
     },
     {
       "id": "US-020",
@@ -191,7 +215,9 @@
       "priority": 12,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-020"]
+      "depends_on": [
+        "US-020"
+      ]
     },
     {
       "id": "US-022",
@@ -205,7 +231,9 @@
       "priority": 13,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-020"]
+      "depends_on": [
+        "US-020"
+      ]
     },
     {
       "id": "US-023",
@@ -219,7 +247,10 @@
       "priority": 14,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-021", "US-022"]
+      "depends_on": [
+        "US-021",
+        "US-022"
+      ]
     },
     {
       "id": "US-024",
@@ -233,7 +264,11 @@
       "priority": 15,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-012", "US-017", "US-022"]
+      "depends_on": [
+        "US-012",
+        "US-017",
+        "US-022"
+      ]
     },
     {
       "id": "US-025",
@@ -247,7 +282,10 @@
       "priority": 16,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-024", "US-023"]
+      "depends_on": [
+        "US-024",
+        "US-023"
+      ]
     },
     {
       "id": "US-026",
@@ -261,7 +299,9 @@
       "priority": 17,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-025"]
+      "depends_on": [
+        "US-025"
+      ]
     },
     {
       "id": "US-027",
@@ -275,7 +315,9 @@
       "priority": 18,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-024"]
+      "depends_on": [
+        "US-024"
+      ]
     },
     {
       "id": "US-028",
@@ -289,7 +331,9 @@
       "priority": 19,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-027"]
+      "depends_on": [
+        "US-027"
+      ]
     },
     {
       "id": "US-029",
@@ -316,7 +360,9 @@
       "priority": 21,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-029"]
+      "depends_on": [
+        "US-029"
+      ]
     },
     {
       "id": "US-031",
@@ -330,7 +376,9 @@
       "priority": 22,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-030"]
+      "depends_on": [
+        "US-030"
+      ]
     },
     {
       "id": "US-032",
@@ -357,7 +405,10 @@
       "priority": 24,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-032", "US-025"]
+      "depends_on": [
+        "US-032",
+        "US-025"
+      ]
     },
     {
       "id": "US-034",
@@ -370,7 +421,9 @@
       "priority": 25,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-027"]
+      "depends_on": [
+        "US-027"
+      ]
     },
     {
       "id": "US-035",
@@ -384,52 +437,97 @@
       "priority": 26,
       "passes": false,
       "notes": "",
-      "depends_on": ["US-028"]
+      "depends_on": [
+        "US-028"
+      ]
     }
   ],
-
   "milestones": [
     {
       "id": "M1",
       "label": "BRAM line-buffer timing closure",
       "target": "2026-Q3",
-      "gates": ["US-010", "US-011", "US-012", "US-013", "US-014"]
+      "gates": [
+        "US-010",
+        "US-011",
+        "US-012",
+        "US-013",
+        "US-014"
+      ]
     },
     {
       "id": "M2",
       "label": "Full RTL pipeline verified in simulation",
       "target": "2026-Q3",
-      "gates": ["US-014", "US-019", "US-023", "US-026", "US-031", "US-033", "US-025"]
+      "gates": [
+        "US-014",
+        "US-019",
+        "US-023",
+        "US-026",
+        "US-031",
+        "US-033",
+        "US-025"
+      ]
     },
     {
       "id": "M3",
       "label": "Physical hardware validation — Tang Nano 9K",
       "target": "2026-Q4",
-      "gates": ["US-027", "US-028"]
+      "gates": [
+        "US-027",
+        "US-028"
+      ]
     },
     {
       "id": "M4",
       "label": "Crowd Supply campaign launch-ready",
       "target": "2026-Q4",
-      "gates": ["US-028", "US-035"]
+      "gates": [
+        "US-028",
+        "US-035"
+      ]
     },
     {
       "id": "M5",
       "label": "Tang Nano 20K variant — Phase 2",
       "target": "2027-Q1",
-      "gates": ["US-034"]
+      "gates": [
+        "US-034"
+      ]
     }
   ],
-
   "rtl_modules": [
-    { "file": "rtl/ternary_mac.v", "description": "Ternary multiply-accumulate core (shared with shepherdscientific/ternarycore)", "status": "done" },
-    { "file": "rtl/line_buffer.v", "description": "BRAM 3-line sliding window, parameterised pixel width", "status": "in_progress" },
-    { "file": "rtl/cnn_kernel_3x3.v", "description": "3×3 spatial convolution tile using ternary_mac.v", "status": "pending" },
-    { "file": "rtl/upscaler_top.v", "description": "Top-level integration: capture → kernel → TMDS", "status": "pending" },
-    { "file": "rtl/tmds_encoder.v", "description": "TMDS 10b/8b encoder (one per RGB channel)", "status": "pending" },
-    { "file": "rtl/tmds_serialiser.v", "description": "Gowin OSER10 LVDS serialiser wrapper", "status": "pending" }
+    {
+      "file": "rtl/ternary_mac.v",
+      "description": "Ternary multiply-accumulate core (shared with shepherdscientific/ternarycore)",
+      "status": "done"
+    },
+    {
+      "file": "rtl/line_buffer.v",
+      "description": "BRAM 3-line sliding window, parameterised pixel width",
+      "status": "in_progress"
+    },
+    {
+      "file": "rtl/cnn_kernel_3x3.v",
+      "description": "3×3 spatial convolution tile using ternary_mac.v",
+      "status": "pending"
+    },
+    {
+      "file": "rtl/upscaler_top.v",
+      "description": "Top-level integration: capture → kernel → TMDS",
+      "status": "pending"
+    },
+    {
+      "file": "rtl/tmds_encoder.v",
+      "description": "TMDS 10b/8b encoder (one per RGB channel)",
+      "status": "pending"
+    },
+    {
+      "file": "rtl/tmds_serialiser.v",
+      "description": "Gowin OSER10 LVDS serialiser wrapper",
+      "status": "pending"
+    }
   ],
-
   "open_questions": [
     {
       "id": "OQ-001",
