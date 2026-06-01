@@ -152,8 +152,8 @@
         "Boundary pixels handled consistently with line_buffer.v edge policy"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Implemented 9-way MAC accumulation with sign-extension to 13-bit signed sum. Clamping logic: negative sums → 0, sums > 255 → 255, else → lower 8 bits. Kernel output registered (1-cycle pipeline delay). kernel_out_valid asserts after reset release. Verified: iverilog -Wall -g2012 clean compile, 5/5 functional tests pass (identity kernel, all-zeros, all-255 clamp, centre pass-through, reset behaviour).",
       "depends_on": [
         "US-016"
       ]

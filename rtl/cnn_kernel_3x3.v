@@ -93,14 +93,30 @@ module cnn_kernel_3x3 #(
         .result(mac_out[8])
     );
 
-    // Placeholder output: centre pixel pass-through.
-    // US-017 will sum mac_out[0:8] and clamp to [0, 255].
+    wire signed [12:0] mac_sum;
+
+    assign mac_sum = {{4{mac_out[0][WIDTH]}}, mac_out[0]}
+                   + {{4{mac_out[1][WIDTH]}}, mac_out[1]}
+                   + {{4{mac_out[2][WIDTH]}}, mac_out[2]}
+                   + {{4{mac_out[3][WIDTH]}}, mac_out[3]}
+                   + {{4{mac_out[4][WIDTH]}}, mac_out[4]}
+                   + {{4{mac_out[5][WIDTH]}}, mac_out[5]}
+                   + {{4{mac_out[6][WIDTH]}}, mac_out[6]}
+                   + {{4{mac_out[7][WIDTH]}}, mac_out[7]}
+                   + {{4{mac_out[8][WIDTH]}}, mac_out[8]};
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             kernel_out       <= {WIDTH{1'b0}};
             kernel_out_valid <= 1'b0;
         end else begin
-            kernel_out       <= pixel_window[4];
+            if (mac_sum[12]) begin
+                kernel_out <= {WIDTH{1'b0}};
+            end else if (mac_sum > 13'sd255) begin
+                kernel_out <= {WIDTH{1'b1}};
+            end else begin
+                kernel_out <= mac_sum[WIDTH-1:0];
+            end
             kernel_out_valid <= 1'b1;
         end
     end
