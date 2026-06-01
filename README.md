@@ -1,2 +1,94 @@
-# neural-spatial-upscaler
-TernaryCore Neural Spatial Upscaler Module — real-time 240p→1080p TMDS upscaling via ternary CNN kernels on Gowin Tang Nano 9K/20K FPGA fabric
+# Neural Spatial Upscaler Module
+
+**TernaryCore Edge AI Platform — Product Track 2**
+*Powered by the TernaryCore ternary\_mac.v convolutional accelerator*
+
+---
+
+## Overview
+
+The Neural Spatial Upscaler is a compact inline pass-through FPGA module that performs real-time spatial super-resolution using localized ternary convolutional neural network (CNN) kernels synthesised directly onto Gowin FPGA fabric. There is no external DDR memory, no CPU softcore inference loop, and no frame-buffer latency — the upscaling pipeline is a pure RTL datapath clocked at the pixel clock frequency.
+
+**Target MSRP:** $15–$25
+**Target Hardware:** Gowin Tang Nano 9K / Tang Nano 20K
+
+---
+
+## Core Technical Approach
+
+| Stage | Implementation |
+|---|---|
+| Input capture | Incoming 240p video stream → BRAM sliding line-buffer array |
+| Compute | `ternary_mac.v` convolutional kernel array (1.58-bit ternary weights, multiplier-free) |
+| Output | Native 1080p TMDS differential signal via FPGA LVDS I/O |
+| Latency | Single system clock cycle end-to-end (no frame store) |
+| External memory | None — BRAM-only pipeline |
+
+The ternary MAC array executes spatial interpolation math with uniform power draw, eliminating the dynamic power signatures exploitable by Differential Power Analysis — a property inherited from the TernaryCore PQC architecture.
+
+---
+
+## Target Markets
+
+- **Retro gaming console modification** — inline 240p → 1080p upscaler replacing discrete ASIC solutions (OSSC, RetroTINK) with an open, reconfigurable FPGA alternative
+- **FPV drone telemetry** — real-time reconstruction of low-bandwidth compressed video streams at the ground station receiver
+
+---
+
+## Relationship to TernaryCore Platform
+
+This module is one of two Crowd Supply launch products for the TernaryCore platform. The same Tang Nano hardware that runs the spatial upscaler bitstream can be reflashed with the TernaryCore PQC secure element firmware (`USE_TERNARYCORE_SE`), giving backers a dual-use edge AI + zero-trust cryptographic development platform.
+
+See also:
+- [`shepherdscientific/ternarycore`](https://github.com/shepherdscientific/ternarycore) — RTL core, `ternary_mac.v`, Artix-7 block designs
+- [`shepherdscientific/wallet-hardware`](https://github.com/shepherdscientific/wallet-hardware) — PQC wallet firmware, HAL, UI state machine
+
+---
+
+## Repository Structure (planned)
+
+```
+rtl/
+  ternary_mac.v          — Ternary multiply-accumulate core (shared with ternarycore)
+  line_buffer.v          — BRAM sliding window line buffer (3-line, parameterised width)
+  cnn_kernel_3x3.v       — 3×3 ternary CNN convolution tile
+  upscaler_top.v         — Top-level: input capture → kernel array → TMDS output
+  tmds_encoder.v         — TMDS differential encoder (10b per channel)
+  tmds_serialiser.v      — LVDS serialiser using Gowin OSER10 primitives
+sim/
+  tb_line_buffer.v       — Testbench: line buffer fill/drain cycles
+  tb_cnn_kernel.v        — Testbench: kernel output verification against reference
+  tb_upscaler_top.v      — Full-chain simulation: 240p frame in → 1080p frame out
+  ref/                   — Reference output frames for sim regression
+constraints/
+  tang_nano_9k.cst       — Physical pin constraints (Tang Nano 9K)
+  tang_nano_20k.cst      — Physical pin constraints (Tang Nano 20K)
+  timing.sdc             — Timing constraints: pixel clock, TMDS bit clock
+scripts/
+  gen_weights.py         — Quantise float CNN weights → 1.58-bit ternary {-1, 0, +1} LUT
+  verify_frame.py        — PSNR/SSIM diff between sim output and reference frame
+  flash.sh               — Gowin Programmer CLI flash script
+docs/
+  architecture.md        — Datapath block diagram and pipeline stage description
+  bom.md                 — Bill of materials (Tang Nano 9K / 20K variants)
+  benchmarks.md          — GOPS/W measurements vs. Jetson Orin Nano baseline
+prd.json                 — Product requirements (Ralph implementation spec)
+```
+
+---
+
+## Build Status
+
+| Track | Status |
+|---|---|
+| `ternary_mac.v` baseline (shared RTL) | ✅ Verified on physical Tang Nano 9K fabric |
+| BRAM line-buffer synthesis | 🚧 In progress — timing closure for 1080p TMDS |
+| CNN kernel array | 🔜 Pending line-buffer lock |
+| TMDS output | 🔜 Pending kernel integration |
+| Tang Nano 20K port | 🔜 Phase 2 |
+
+---
+
+## License
+
+Apache 2.0 — open hardware, open RTL, fully auditable to the gate level.
