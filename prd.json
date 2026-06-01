@@ -55,8 +55,8 @@
         "Line counter wraps correctly: after writing LINES lines, oldest line is overwritten"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "BRAM write logic implemented: inferred dual-port RAM (LINES x H_RES x WIDTH bits). Write address driven by line/column counter pair. frame_start input added to reset write pointer per-frame. Line counter wraps at LINES-1 for ring buffer behaviour. Placeholder line_out and window_ready for US-012 read-side implementation.",
       "depends_on": [
         "US-010"
       ]

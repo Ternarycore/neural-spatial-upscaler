@@ -5,3 +5,9 @@
        Parameters: WIDTH=8, HEIGHT=240, LINES=3
        Ports: clk, rst_n, pixel_in[7:0], pixel_in_valid, line_out[2:0][7:0], window_ready
        File: rtl/line_buffer.v (753 bytes)
+
+2026-06-01  US-011  PASS  Implemented BRAM write logic for line buffer
+       BRAM: inferred dual-port RAM, (LINES x H_RES x WIDTH) bits
+       Counters: wr_line, wr_col with ring-buffer wrap at LINES-1 boundary
+       Added frame_start port for per-frame write-pointer reset
+       File: rtl/line_buffer.v (updated, ~2.1 KB)
