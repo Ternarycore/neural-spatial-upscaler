@@ -1,0 +1,43 @@
+CERN Open Hardware Licence Version 2 - Strongly Reciprocal
+
+CERN-OHL-S v2
+
+Copyright TernaryCore Inc. / Shepherd Scientific 2026
+
+This Source describes Open Hardware and is licensed under the CERN-OHL-S v2.
+
+You may redistribute and modify this Source and make products using it
+under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt).
+
+This Source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY,
+INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A
+PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+
+Source location: https://github.com/shepherdscientific/neural-spatial-upscaler
+
+As per CERN-OHL-S v2 section 4, should You produce hardware based on this
+Source, You must where practicable maintain the Source Location visible
+on the external case of the hardware or its packaging or within the
+documentation provided with the hardware.
+
+---
+
+                  CERN Open Hardware Licence Version 2 - Strongly Reciprocal
+
+                                    PREAMBLE
+
+CERN has developed this licence to promote collaboration among hardware
+designers and to provide a legal tool which supports the freedom to use,
+study, modify, share and distribute hardware designs and products based on
+those designs. Version 2 of the CERN OHL comes in three variants: CERN-OHL-P
+(permissive); and two reciprocal licences: CERN-OHL-W (weakly reciprocal)
+and this licence, CERN-OHL-S (strongly reciprocal).
+
+The strongly reciprocal variant is appropriate for those who wish to ensure
+that all modifications and products built from a design remain available
+under the same terms. This is the hardware equivalent of the GNU GPL.
+
+A copy of the full CERN-OHL-S v2 licence text is available at:
+https://ohwr.org/cern_ohl_s_v2.txt
+
+SPDX-License-Identifier: CERN-OHL-S-2.0
