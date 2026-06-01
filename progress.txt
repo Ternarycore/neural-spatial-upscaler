@@ -11,3 +11,10 @@
        Counters: wr_line, wr_col with ring-buffer wrap at LINES-1 boundary
        Added frame_start port for per-frame write-pointer reset
        File: rtl/line_buffer.v (updated, ~2.1 KB)
+
+2026-06-01  US-012  PASS  Implemented 3-line sliding window read logic
+       lines_filled counter tracks complete lines; window_ready asserts at >=2
+       Ring-buffer arithmetic for oldest/middle line indices (mod LINES)
+       Combinational BRAM reads for historical lines; pixel_in drives newest
+       Zero-padding edge policy when window_ready deasserted
+       File: rtl/line_buffer.v (updated, ~3.2 KB)

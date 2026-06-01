@@ -72,8 +72,8 @@
         "At column WIDTH-1, right neighbour uses documented edge handling"
       ],
       "priority": 3,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Read-side logic: lines_filled counter drives window_ready (asserts at >=2 lines filled). Ring-buffer arithmetic computes oldest/middle line indices. Combinational BRAM reads for historical lines; pixel_in drives newest line_out[2]. Zero-padding when window_ready deasserted. Edge policy: first 2 lines output all zeros.",
       "depends_on": [
         "US-011"
       ]
