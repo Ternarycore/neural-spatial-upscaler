@@ -1,0 +1,221 @@
+{
+  "product": "Neural Spatial Upscaler Module",
+  "codename": "upscaler",
+  "platform": "TernaryCore Edge AI",
+  "hardware_targets": ["Gowin Tang Nano 9K", "Gowin Tang Nano 20K"],
+  "msrp_range_usd": [15, 25],
+  "campaign": "Crowd Supply",
+  "version": "0.1.0",
+  "last_updated": "2026-05-31",
+  "status": "in_progress",
+
+  "summary": "Real-time 240p to 1080p spatial super-resolution module using ternary CNN kernels synthesised directly onto Gowin FPGA fabric. No external DDR, no CPU softcore, single-clock-cycle pipeline.",
+
+  "markets": [
+    {
+      "id": "retro_gaming",
+      "label": "Retro Gaming Console Modification",
+      "description": "Inline 240p→1080p upscaler replacing discrete ASIC solutions (OSSC, RetroTINK) with an open, reconfigurable FPGA alternative."
+    },
+    {
+      "id": "fpv_telemetry",
+      "label": "FPV Drone Telemetry",
+      "description": "Real-time reconstruction of low-bandwidth compressed video streams at the ground station receiver."
+    }
+  ],
+
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "BRAM line-buffer input capture",
+      "as": "the RTL pipeline",
+      "want": "to capture an incoming 240p pixel stream into a 3-line BRAM sliding window",
+      "so_that": "the CNN kernel has a full 3×3 neighbourhood available every clock cycle",
+      "acceptance": [
+        "Line buffer fills at pixel clock rate with no stalls at 240p (6.144 MHz pixel clock)",
+        "Oldest line evicted cleanly when new line arrives",
+        "Sim regression passes: tb_line_buffer.v against reference fill/drain patterns"
+      ],
+      "status": "in_progress",
+      "passes": false
+    },
+    {
+      "id": "US-002",
+      "title": "3×3 ternary CNN kernel tile",
+      "as": "the upscaler",
+      "want": "to apply a 3×3 ternary convolutional kernel to each pixel neighbourhood",
+      "so_that": "spatial interpolation is computed at the gate level with zero multipliers",
+      "acceptance": [
+        "Kernel uses ternary_mac.v weights {-1, 0, +1} only — no FP or INT multipliers",
+        "Output pixel value matches reference frame within ±1 LSB (8-bit output)",
+        "Synthesis reports zero DSP48/DSP cells consumed (multiplier-free verified)"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-001"]
+    },
+    {
+      "id": "US-003",
+      "title": "1080p TMDS output",
+      "as": "the display subsystem",
+      "want": "to emit a valid 1080p60 TMDS differential signal from the FPGA LVDS I/O",
+      "so_that": "the upscaled output drives a standard HDMI monitor without any adapter",
+      "acceptance": [
+        "TMDS encoder produces valid 10b/8b encoded R, G, B channels",
+        "Gowin OSER10 serialiser achieves timing closure at 1080p60 bit clock (742.5 MHz)",
+        "Physical device drives HDMI display without sync loss for >60 minutes",
+        "No TMDS violations in post-route timing report"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-002"]
+    },
+    {
+      "id": "US-004",
+      "title": "Single-cycle end-to-end latency",
+      "as": "a real-time video application",
+      "want": "the full 240p→1080p pipeline to add no more than one pixel-clock cycle of latency",
+      "so_that": "the module is transparent to time-sensitive retro gaming inputs",
+      "acceptance": [
+        "Input pixel timestamp to output pixel timestamp delta ≤ 1 pixel clock cycle in simulation",
+        "No frame buffer or intermediate DDR store in the RTL datapath"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-001", "US-002", "US-003"]
+    },
+    {
+      "id": "US-005",
+      "title": "Tang Nano 9K resource utilisation gate",
+      "as": "the product BOM",
+      "want": "the full upscaler bitstream to fit within the Gowin GW1NR-9 resource budget",
+      "so_that": "the $15 price point is achievable with the entry-level Tang Nano 9K",
+      "acceptance": [
+        "LUT utilisation < 80% of GW1NR-9 capacity (8640 LUT4)",
+        "BRAM utilisation < 90% of GW1NR-9 capacity (468 Kbits)",
+        "No routing congestion errors in Gowin Designer place-and-route report"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-003"]
+    },
+    {
+      "id": "US-006",
+      "title": "Tang Nano 20K port",
+      "as": "the $25 product tier",
+      "want": "a second bitstream targeting the Tang Nano 20K with expanded kernel depth",
+      "so_that": "higher-quality upscaling is available for users who need it",
+      "acceptance": [
+        "20K bitstream builds cleanly with separate constraint file (tang_nano_20k.cst)",
+        "Output PSNR improvement ≥ 1 dB over 9K bitstream on standard test frames"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-005"]
+    },
+    {
+      "id": "US-007",
+      "title": "Weight generation script",
+      "as": "a developer",
+      "want": "a Python script that quantises float CNN weights to ternary {-1, 0, +1} and emits Verilog LUT initialisation constants",
+      "so_that": "the kernel can be retrained and regenerated without manual hex editing",
+      "acceptance": [
+        "scripts/gen_weights.py accepts a .npy float weight array and emits a .v include file",
+        "Output .v file is syntactically valid Verilog and accepted by Gowin Designer",
+        "Round-trip quantisation error < 5% vs float baseline on standard upscale test set"
+      ],
+      "status": "pending",
+      "passes": false
+    },
+    {
+      "id": "US-008",
+      "title": "Simulation regression suite",
+      "as": "a CI pipeline",
+      "want": "a full-chain simulation that ingests a 240p reference frame and compares the 1080p output against a golden reference",
+      "so_that": "any RTL change that degrades output quality is caught before synthesis",
+      "acceptance": [
+        "scripts/verify_frame.py reports PSNR and SSIM vs. golden reference",
+        "PSNR ≥ 30 dB on standard Lena / retro-game screenshot test frames",
+        "CI exits non-zero if PSNR drops below threshold"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-003"]
+    },
+    {
+      "id": "US-009",
+      "title": "Crowd Supply campaign benchmark — GOPS/W vs Jetson Orin Nano",
+      "as": "the GTM team",
+      "want": "empirical GOPS/W measurements comparing the Tang Nano upscaler against an NVIDIA Jetson Orin Nano running a software ternary upscaler",
+      "so_that": "the Crowd Supply page has a verified, reproducible benchmark claim",
+      "acceptance": [
+        "Benchmark methodology documented in docs/benchmarks.md",
+        "Raw measurement data (power meter readings, frame timing) committed to repo",
+        "TernaryCore module achieves ≥ 10× GOPS/W advantage over Jetson Orin Nano baseline"
+      ],
+      "status": "pending",
+      "passes": false,
+      "depends_on": ["US-003", "US-005"]
+    }
+  ],
+
+  "milestones": [
+    {
+      "id": "M1",
+      "label": "BRAM line-buffer timing closure",
+      "target": "2026-Q3",
+      "gates": ["US-001"]
+    },
+    {
+      "id": "M2",
+      "label": "Full RTL pipeline verified in simulation",
+      "target": "2026-Q3",
+      "gates": ["US-001", "US-002", "US-003", "US-004", "US-007", "US-008"]
+    },
+    {
+      "id": "M3",
+      "label": "Physical hardware validation — Tang Nano 9K",
+      "target": "2026-Q4",
+      "gates": ["US-005"]
+    },
+    {
+      "id": "M4",
+      "label": "Crowd Supply campaign launch-ready",
+      "target": "2026-Q4",
+      "gates": ["US-005", "US-009"]
+    },
+    {
+      "id": "M5",
+      "label": "Tang Nano 20K variant — Phase 2",
+      "target": "2027-Q1",
+      "gates": ["US-006"]
+    }
+  ],
+
+  "rtl_modules": [
+    { "file": "rtl/ternary_mac.v",       "description": "Ternary multiply-accumulate core (shared with shepherdscientific/ternarycore)", "status": "done" },
+    { "file": "rtl/line_buffer.v",        "description": "BRAM 3-line sliding window, parameterised pixel width",                        "status": "in_progress" },
+    { "file": "rtl/cnn_kernel_3x3.v",     "description": "3×3 spatial convolution tile using ternary_mac.v",                             "status": "pending" },
+    { "file": "rtl/upscaler_top.v",       "description": "Top-level integration: capture → kernel → TMDS",                               "status": "pending" },
+    { "file": "rtl/tmds_encoder.v",       "description": "TMDS 10b/8b encoder (one per RGB channel)",                                    "status": "pending" },
+    { "file": "rtl/tmds_serialiser.v",    "description": "Gowin OSER10 LVDS serialiser wrapper",                                          "status": "pending" }
+  ],
+
+  "open_questions": [
+    {
+      "id": "OQ-001",
+      "question": "Can the Gowin GW1NR-9 OSER10 primitive sustain 742.5 MHz bit-clock for 1080p60 TMDS within the silicon's rated speed grade?",
+      "impact": "If not, target must drop to 720p60 (742.5→742.5 MHz relaxed) or move to Tang Nano 20K as minimum hardware."
+    },
+    {
+      "id": "OQ-002",
+      "question": "What kernel depth (number of ternary CNN layers) is achievable within the 9K LUT budget while still delivering perceptually acceptable upscaling?",
+      "impact": "Determines whether a single-layer kernel (minimal quality, minimum LUTs) or 2-layer network (better quality, ~2× LUT cost) is feasible on the entry SKU."
+    },
+    {
+      "id": "OQ-003",
+      "question": "Input interface: composite sync + analogue video (requiring ADC front-end) vs. digital RGBS / VGA (direct FPGA GPIO capture)?",
+      "impact": "Analogue input adds BOM cost and complexity. Digital input limits compatibility with older retro consoles that only output composite."
+    }
+  ]
+}
