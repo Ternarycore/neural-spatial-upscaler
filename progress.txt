@@ -34,3 +34,11 @@
         Regression script: sim/run_tb_line_buffer.sh (deterministic, exit-zero on pass)
         Commands: iverilog -Wall -g2012 && vvp sim/tb_line_buffer.vvp
         Files: sim/run_tb_line_buffer.sh (new)
+
+2026-06-02  US-015  PASS  Created rtl/cnn_kernel_3x3.v module skeleton
+        Parameters: WIDTH=8, KERNEL_SIZE=3
+        Ports: clk, rst_n, pixel_window[8:0][7:0], kernel_out[7:0], kernel_out_valid
+        Nine ternary weights as localparam signed [1:0] (W_R0C0 through W_R2C2)
+        Placeholder identity pass-through (centre tap = +1, all others = 0)
+        Clean elaboration with iverilog 13.0 -Wall -g2012
+        File: rtl/cnn_kernel_3x3.v (new, ~1.7 KB)

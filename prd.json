@@ -120,8 +120,8 @@
         "Port list covers all 9 input pixels plus single output pixel"
       ],
       "priority": 6,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created rtl/cnn_kernel_3x3.v skeleton with parameterised WIDTH=8, KERNEL_SIZE=3. Ports: clk, rst_n, pixel_window[8:0][WIDTH-1:0], kernel_out[WIDTH-1:0], kernel_out_valid. Nine ternary weights declared as localparam signed [1:0] (W_R0C0 through W_R2C2). Centre tap defaults to +1 for identity pass-through placeholder. Clean elaboration with iverilog 13.0 -Wall -g2012.",
       "depends_on": [
         "US-012"
       ]
@@ -510,7 +510,7 @@
     {
       "file": "rtl/cnn_kernel_3x3.v",
       "description": "3×3 spatial convolution tile using ternary_mac.v",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "file": "rtl/upscaler_top.v",
