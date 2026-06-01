@@ -18,3 +18,12 @@
        Combinational BRAM reads for historical lines; pixel_in drives newest
        Zero-padding edge policy when window_ready deasserted
        File: rtl/line_buffer.v (updated, ~3.2 KB)
+
+2026-06-02  US-013  PASS  Created sim/tb_line_buffer.v self-checking testbench
+       10 test scenarios: reset, first 2 lines, 3rd line assertion, ring wrap,
+       multi-wrap frame, frame_start reset, pixel_in_valid gating, write
+       pointer freeze, async reset, first/last pixel boundary. 479 total checks.
+       Fixed line_buffer.v: added registered output stage (1-cycle pipeline)
+       to decouple combinational reads from write-pointer advance. Icarus 13.0.
+       VCD: sim/tb_line_buffer.vcd
+       Files: sim/tb_line_buffer.v (new), rtl/line_buffer.v (updated)

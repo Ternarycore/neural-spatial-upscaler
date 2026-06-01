@@ -69,7 +69,8 @@ module line_buffer #(
         end
     end
 
-    assign window_ready = (lines_filled >= CNT_LINE'(2));
+    wire window_ready_int;
+    assign window_ready_int = (lines_filled >= CNT_LINE'(2));
 
     wire [CNT_LINE-1:0] oldest_line;
     wire [CNT_LINE-1:0] middle_line;
@@ -95,9 +96,31 @@ module line_buffer #(
     assign ram_rd_oldest = line_buf_ram[rd_addr_oldest];
     assign ram_rd_middle = line_buf_ram[rd_addr_middle];
 
-    assign line_out[0] = window_ready ? ram_rd_oldest : {WIDTH{1'b0}};
-    assign line_out[1] = window_ready ? ram_rd_middle : {WIDTH{1'b0}};
-    assign line_out[2] = window_ready ? pixel_in     : {WIDTH{1'b0}};
+    wire [WIDTH-1:0] line0_int;
+    wire [WIDTH-1:0] line1_int;
+    wire [WIDTH-1:0] line2_int;
+
+    assign line0_int = window_ready_int ? ram_rd_oldest : {WIDTH{1'b0}};
+    assign line1_int = window_ready_int ? ram_rd_middle : {WIDTH{1'b0}};
+    assign line2_int = window_ready_int ? pixel_in       : {WIDTH{1'b0}};
+
+    reg [2:0][WIDTH-1:0] line_out_reg;
+    reg                  window_ready_reg;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            line_out_reg     <= '0;
+            window_ready_reg <= 1'b0;
+        end else begin
+            line_out_reg[0] <= line0_int;
+            line_out_reg[1] <= line1_int;
+            line_out_reg[2] <= line2_int;
+            window_ready_reg <= window_ready_int;
+        end
+    end
+
+    assign line_out     = line_out_reg;
+    assign window_ready = window_ready_reg;
 
 endmodule
 

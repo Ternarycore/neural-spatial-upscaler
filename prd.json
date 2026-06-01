@@ -88,8 +88,8 @@
         "Covers corner cases: frame start (rst_n pulse), first pixel, last pixel of each line, frame boundary"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created sim/tb_line_buffer.v with 10 self-checking tests covering: reset state, first 2 lines (window_ready=0), third line (window asserts + output correctness), ring buffer wrap, multiple wraps through full frame, frame start reset, pixel_in_valid gating, write pointer freeze, asynchronous reset during operation, and first/last pixel boundary across ring wrap. All 479 checks pass in Icarus Verilog 13.0. Fixed line_buffer.v to use registered output stage (1-cycle pipeline) to decouple combinational reads from write pointer advance. VCD waveform dump at sim/tb_line_buffer.vcd.",
       "depends_on": [
         "US-012"
       ]
