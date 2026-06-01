@@ -104,8 +104,8 @@
         "Sim regression script or documented command reproduces results deterministically"
       ],
       "priority": 5,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Regression passed: 479/479 checks in Icarus Verilog 13.0. VCD waveform dump at sim/tb_line_buffer.vcd (46 KB). Deterministic regression script: sim/run_tb_line_buffer.sh. Compile: iverilog -Wall -g2012 -o sim/tb_line_buffer.vvp rtl/line_buffer.v sim/tb_line_buffer.v. Run: vvp sim/tb_line_buffer.vvp. Fill/drain: window_ready deasserted first 2 lines, asserts at line 2 col 0, holds through ring wrap. Frame boundary: frame_start resets all state correctly.",
       "depends_on": [
         "US-013"
       ]

@@ -26,4 +26,11 @@
        Fixed line_buffer.v: added registered output stage (1-cycle pipeline)
        to decouple combinational reads from write-pointer advance. Icarus 13.0.
        VCD: sim/tb_line_buffer.vcd
-       Files: sim/tb_line_buffer.v (new), rtl/line_buffer.v (updated)
+        Files: sim/tb_line_buffer.v (new), rtl/line_buffer.v (updated)
+
+2026-06-02  US-014  PASS  Line buffer simulation regression
+        Icarus Verilog 13.0: 479/479 self-checking assertions passed
+        VCD waveform: sim/tb_line_buffer.vcd (46 KB) — fill/drain at frame boundaries confirmed
+        Regression script: sim/run_tb_line_buffer.sh (deterministic, exit-zero on pass)
+        Commands: iverilog -Wall -g2012 && vvp sim/tb_line_buffer.vvp
+        Files: sim/run_tb_line_buffer.sh (new)
