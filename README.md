@@ -7,10 +7,11 @@
 
 ## Overview
 
-The Neural Spatial Upscaler is a compact inline pass-through FPGA module that performs real-time spatial super-resolution using localized ternary convolutional neural network (CNN) kernels synthesised directly onto Gowin FPGA fabric. There is no external DDR memory, no CPU softcore inference loop, and no frame-buffer latency — the upscaling pipeline is a pure RTL datapath clocked at the pixel clock frequency.
+The Neural Spatial Upscaler is a compact inline pass-through FPGA module that performs real-time spatial super-resolution using localised ternary convolutional neural network (CNN) kernels synthesised directly onto Gowin FPGA fabric. There is no external DDR memory, no CPU softcore inference loop, and no frame-buffer latency — the upscaling pipeline is a pure RTL datapath clocked at the pixel clock frequency.
 
 **Target MSRP:** $15–$25
 **Target Hardware:** Gowin Tang Nano 9K / Tang Nano 20K
+**License:** CERN-OHL-S v2
 
 ---
 
@@ -42,6 +43,7 @@ This module is one of two Crowd Supply launch products for the TernaryCore platf
 See also:
 - [`shepherdscientific/ternarycore`](https://github.com/shepherdscientific/ternarycore) — RTL core, `ternary_mac.v`, Artix-7 block designs
 - [`shepherdscientific/wallet-hardware`](https://github.com/shepherdscientific/wallet-hardware) — PQC wallet firmware, HAL, UI state machine
+- [`shepherdscientific/pqc-secure-element`](https://github.com/shepherdscientific/pqc-secure-element) — Tang Nano 9K PicoRV32 + PQC accelerator pipeline
 
 ---
 
@@ -91,4 +93,8 @@ prd.json                 — Product requirements (Ralph implementation spec)
 
 ## License
 
-Apache 2.0 — open hardware, open RTL, fully auditable to the gate level.
+CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S v2).
+
+This is the hardware equivalent of the GPL: all modifications and products built from this design must remain available under the same terms. See [LICENSE](./LICENSE) for the full text.
+
+SPDX-License-Identifier: `CERN-OHL-S-2.0`
