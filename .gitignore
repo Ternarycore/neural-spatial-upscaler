@@ -3,3 +3,5 @@ opencode.json
 .DS_Store
 AGENTS.md
 .aider*
+sim/*.vvp
+sim/*.vcd

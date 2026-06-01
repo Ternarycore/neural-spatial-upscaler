@@ -168,8 +168,8 @@
         "Test covers: uniform input, edge input with zeros, all-zeros input, alternating pattern"
       ],
       "priority": 9,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created sim/tb_cnn_kernel.v with 10 self-checking tests: reset state, uniform input (all-100), centre-only nonzero, all-zeros, checkerboard, full-scale 0-255 ramp through centre, edge neighbours all-255, async reset during operation, all-255 max clamp, pipelined back-to-back windows. All 31 checks pass in Icarus Verilog 13.0. Regression script: sim/run_tb_cnn_kernel.sh. VCD waveform dump at sim/tb_cnn_kernel.vcd.",
       "depends_on": [
         "US-017"
       ]
