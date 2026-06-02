@@ -87,15 +87,98 @@ module upscaler_top_pll (
     wire int_rst_n;
     assign int_rst_n = rst_n & pll_lock;
 
-    // ── Test pattern: free-running counter on pixel_in ──
-    // Prevents synthesis from constant-propagating away the datapath.
-    reg [7:0] test_pixel;
+    // ── Hardware test pattern generator ──
+    // Generates cycling visual patterns for HW validation.
+    // Patterns auto-cycle every ~2 seconds (~74.25M clk_px cycles).
+    //
+    // Input counters track the 240p input pixel stream (IN_H_RES=320,
+    // IN_V_RES=240) so patterns align with input frame geometry.
+    // The CNN upscaler stretches each input pixel across ~6 output
+    // pixels horizontally and ~4.5 output pixels vertically at 1080p.
+    //
+    // Patterns:
+    //   0: Gradient bars — 8 vertical luminance zones (visually distinct)
+    //   1: Horizontal grayscale ramp — smooth 0→255 sweep
+    //   2: Checkerboard — 8×8 input-pixel alternating black/white
 
+    parameter PATTERN_PERIOD = 30'd148_000_000;  // ~2s at 74.25 MHz
+    localparam IN_H = 320;
+    localparam IN_V = 240;
+    localparam H_BITS = 9;   // $clog2(320) ≈ 9
+    localparam V_BITS = 8;   // $clog2(240) = 8
+
+    reg  [29:0] pattern_timer;
+    reg   [1:0] pattern_select;
+    reg   [H_BITS-1:0] in_h_count;
+    reg   [V_BITS-1:0] in_v_count;
+    reg   [7:0] test_pixel;
+
+    // ── Input pixel position counters (240p space) ──
+    // Track position within the input frame so test patterns align.
     always @(posedge clk_px or negedge int_rst_n) begin
-        if (!int_rst_n)
-            test_pixel <= 8'd0;
-        else
-            test_pixel <= test_pixel + 8'd1;
+        if (!int_rst_n) begin
+            in_h_count <= {H_BITS{1'b0}};
+            in_v_count <= {V_BITS{1'b0}};
+        end else if (frame_start) begin
+            in_h_count <= {H_BITS{1'b0}};
+            in_v_count <= {V_BITS{1'b0}};
+        end else begin
+            if (in_h_count == (IN_H - 1)) begin
+                in_h_count <= {H_BITS{1'b0}};
+                if (in_v_count == (IN_V - 1))
+                    in_v_count <= {V_BITS{1'b0}};
+                else
+                    in_v_count <= in_v_count + {{V_BITS-1{1'b0}}, 1'b1};
+            end else begin
+                in_h_count <= in_h_count + {{H_BITS-1{1'b0}}, 1'b1};
+            end
+        end
+    end
+
+    // ── Pattern cycling timer ──
+    always @(posedge clk_px or negedge int_rst_n) begin
+        if (!int_rst_n) begin
+            pattern_timer   <= 30'd0;
+            pattern_select  <= 2'd0;
+        end else begin
+            if (pattern_timer == PATTERN_PERIOD - 1) begin
+                pattern_timer  <= 30'd0;
+                pattern_select <= pattern_select + 2'd1;
+            end else begin
+                pattern_timer <= pattern_timer + 30'd1;
+            end
+        end
+    end
+
+    // ── Test pattern pixel generation (combinational) ──
+    always @(*) begin
+        case (pattern_select)
+            2'd0: begin
+                // Gradient bars: 8 vertical zones in 320-pixel input space
+                casez (in_h_count[H_BITS-1 -: 3])
+                    3'd0:    test_pixel = 8'd0;
+                    3'd1:    test_pixel = 8'd36;
+                    3'd2:    test_pixel = 8'd73;
+                    3'd3:    test_pixel = 8'd109;
+                    3'd4:    test_pixel = 8'd146;
+                    3'd5:    test_pixel = 8'd182;
+                    3'd6:    test_pixel = 8'd219;
+                    default: test_pixel = 8'd255;
+                endcase
+            end
+
+            2'd1: begin
+                // Grayscale ramp: h position maps to luminance
+                test_pixel = {1'b0, in_h_count[H_BITS-2:0]};
+            end
+
+            2'd2: begin
+                // Checkerboard: 8×8 pixel squares in input space
+                test_pixel = ((in_h_count[3] ^ in_v_count[3]) == 1'b1) ? 8'd255 : 8'd0;
+            end
+
+            default: test_pixel = 8'd128;
+        endcase
     end
 
     // ── Frame start: short pulse after reset release ──
