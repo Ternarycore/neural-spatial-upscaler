@@ -403,8 +403,8 @@
         "Script exits non-zero if PSNR < 30 dB on any test frame"
       ],
       "priority": 24,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created sim/ref/golden_upscaler.ppm: 24x16 P6 PPM golden reference from 3x3 identity kernel pipeline on 8x8 sequential test pattern. Added Test 16 (PPM frame capture) to tb_upscaler_top.v: captures dut.pixel_r/g/b during DE=1 across one full output raster (24x16 = 384 pixels) and writes P6 binary ppm to sim/output_frame.ppm. Created sim/ci_regression.sh: runs tb_upscaler_top self-checking sim + verify_frame.py with --psnr-threshold 30.0 and --ssim-threshold 0.85 against golden_upscaler.ppm. Exit code 0 on pass, 1 on failure. All 502 checks pass, PSNR=inf on identical output. Updated run_tb_upscaler_top.sh comment to reflect 16 tests.",
       "depends_on": [
         "US-032",
         "US-025"

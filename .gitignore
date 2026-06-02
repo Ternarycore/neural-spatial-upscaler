@@ -5,3 +5,4 @@ AGENTS.md
 .aider*
 sim/*.vvp
 sim/*.vcd
+sim/output_frame.ppm

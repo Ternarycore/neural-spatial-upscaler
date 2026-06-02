@@ -204,3 +204,15 @@
         cover: PPM P3/P6 read (with comments), PSNR identical (inf dB),
         SSIM identical (~1.0), CLI threshold pass/fail, error handling.
         File: scripts/verify_frame.py (new, 277 lines)
+
+2026-06-02  US-033  PASS  Golden reference frames and CI threshold
+       Created sim/ref/golden_upscaler.ppm: 24x16 P6 PPM from identity
+       kernel pipeline on 8x8 sequential test pattern.
+       Added Test 16 (PPM frame capture) to tb_upscaler_top.v: captures
+       dut.pixel_r/g/b during DE=1 across one full output raster
+       (24x16=384 pixels) → P6 binary ppm at sim/output_frame.ppm.
+       Created sim/ci_regression.sh: runs tb_upscaler_top sim +
+       verify_frame.py with --psnr-threshold 30.0 --ssim-threshold 0.85
+       against golden_upscaler.ppm. Exit 0 on pass, 1 on failure.
+       All 502 simulation checks pass. CI exit code: 0. PSNR=inf,
+       SSIM=1.0 on deterministic identical output.

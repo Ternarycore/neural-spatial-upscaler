@@ -763,6 +763,72 @@ module tb_upscaler_top;
         $display("");
 
         // ───────────────────────────────────────
+        // Test 16: PPM frame capture — golden reference generation
+        //
+        // Captures one complete output frame (H_ACTIVE × V_ACTIVE pixels)
+        // as a P6 binary PPM file. Used for golden reference comparison
+        // via verify_frame.py in CI regression.
+        //
+        // Output file: sim/output_frame.ppm
+        // ───────────────────────────────────────
+        $display("── Test 16: PPM frame capture ──");
+        begin
+            integer ppm_fd;
+            integer ppm_idx;
+            integer ppm_cyc;
+            integer ppm_de_count;
+            integer ppm_expected;
+            reg [7:0] ppm_buf [0:(H_ACTIVE * V_ACTIVE * 3) - 1];
+            reg [7:0] r_byte, g_byte, b_byte;
+
+            ppm_expected = H_ACTIVE * V_ACTIVE * 3;
+
+            drive_reset;
+            send_frame_start;
+            for (row = 0; row < TEST_IN_V; row = row + 1)
+                for (col = 0; col < TEST_IN_H; col = col + 1)
+                    feed_pixel(exp_pixel(row, col));
+
+            advance_cycles(5);
+
+            ppm_idx = 0;
+            ppm_de_count = 0;
+            for (ppm_cyc = 0; ppm_cyc < (V_TOTAL * H_TOTAL); ppm_cyc = ppm_cyc + 1) begin
+                advance_cycles(1);
+                if (dut.de) begin
+                    ppm_de_count = ppm_de_count + 1;
+                    r_byte = dut.pixel_r;
+                    g_byte = dut.pixel_g;
+                    b_byte = dut.pixel_b;
+                    ppm_buf[ppm_idx + 0] = r_byte;
+                    ppm_buf[ppm_idx + 1] = g_byte;
+                    ppm_buf[ppm_idx + 2] = b_byte;
+                    ppm_idx = ppm_idx + 3;
+                end
+            end
+
+            check_eq_val(ppm_de_count, H_ACTIVE * V_ACTIVE,
+                $sformatf("PPM: captured %0d DE cycles (expected %0d)",
+                          ppm_de_count, H_ACTIVE * V_ACTIVE));
+            check_eq_val(ppm_idx, ppm_expected,
+                $sformatf("PPM: buffer index %0d matches expected %0d bytes",
+                          ppm_idx, ppm_expected));
+
+            ppm_fd = $fopen("sim/output_frame.ppm", "wb");
+            if (ppm_fd) begin
+                $fwrite(ppm_fd, "P6\n%0d %0d\n255\n", H_ACTIVE, V_ACTIVE);
+                for (ppm_idx = 0; ppm_idx < ppm_expected; ppm_idx = ppm_idx + 1) begin
+                    $fwrite(ppm_fd, "%c", ppm_buf[ppm_idx]);
+                end
+                $fclose(ppm_fd);
+                check_eq(1, "PPM: sim/output_frame.ppm written");
+            end else begin
+                check_eq(0, "PPM: fopen failed");
+            end
+        end
+        $display("");
+
+        // ───────────────────────────────────────
         // Results
         // ───────────────────────────────────────
         $display("============================================");
