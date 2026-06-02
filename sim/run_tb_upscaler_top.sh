@@ -9,7 +9,7 @@
 #
 # Usage: ./sim/run_tb_upscaler_top.sh
 #   — Compiles all RTL modules + gao_cells.v + tb_upscaler_top.v
-#   — Runs self-checking testbench (12 tests, 491 checks)
+#   — Runs self-checking testbench (15 tests, 499 checks)
 #   — Generates sim/tb_upscaler_top.vcd waveform dump
 #   — Exits zero on pass, non-zero on assertion failure
 

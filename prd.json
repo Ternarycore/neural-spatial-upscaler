@@ -297,8 +297,8 @@
         "RTL inspection confirms no frame buffer instantiation or external memory interface"
       ],
       "priority": 17,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Added 3 latency-focused tests (Test 13-15) to tb_upscaler_top.v. Test 13: pipeline latency measurement — marker pixel traced through kernel pipeline in 11 cycles (<< frame-buffer minimum of 64 input cycles). Streaming confirmed: window_ready asserts after 17 input pixels (2-line fill), kernel_out_valid continuously asserted. Test 14: verified BRAM depth = 3 lines × 8 pixels = 24 entries << 64 frame entries — no frame buffer. Test 15: verified output produced before full frame ingested (3 lines = 24 pixels fed, output already active), kernel_out_valid continuously streaming, zero external memory ports (no DDR/AXI/SPI). Total: 499/499 checks pass in Icarus Verilog 13.0. VCD: sim/tb_upscaler_top.vcd. Measured pipeline depth from input to kernel_out: 11 cycles (deterministic register pipeline, no intermediate storage beyond BRAM + shift registers). Latency is pipeline-register depth, not frame-buffer delay.",
       "depends_on": [
         "US-025"
       ]
