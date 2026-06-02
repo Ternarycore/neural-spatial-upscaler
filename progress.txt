@@ -191,3 +191,16 @@
         Verified: ternary-aware trained weights (noise +/-0.05) produce
         NMAE < 5% at threshold 0.3.
         Files: scripts/gen_weights.py (updated), scripts/test_gen_weights.py (new)
+
+2026-06-02  US-032  PASS  PSNR/SSIM image quality engine
+        Created scripts/verify_frame.py: reads PPM images (P3 ASCII + P6 binary
+        with comment support). PSNR across all 3 RGB channels (MAX=255).
+        SSIM via luminance channel (Y=0.299R+0.587G+0.114B) with
+        Gaussian-weighted 11x11 local window (K1=0.01, K2=0.03, L=255).
+        Scalar fallback for images smaller than 11x11 kernel window.
+        CLI: --psnr-threshold N, --ssim-threshold N for CI pass/fail
+        (exit code 1 on threshold violation). -q/--quiet mode.
+        mypy clean. Existing pytest: 17/17 pass. Comprehensive smoke tests
+        cover: PPM P3/P6 read (with comments), PSNR identical (inf dB),
+        SSIM identical (~1.0), CLI threshold pass/fail, error handling.
+        File: scripts/verify_frame.py (new, 277 lines)

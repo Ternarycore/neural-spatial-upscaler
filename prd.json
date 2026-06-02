@@ -390,8 +390,8 @@
         "Handles 8-bit RGB images; converts to luminance for SSIM if appropriate"
       ],
       "priority": 23,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Created scripts/verify_frame.py: PSNR and SSIM image quality engine. Reads PPM images (P3 ASCII + P6 binary with comment support). PSNR computed across all 3 RGB channels. SSIM via luminance channel with Gaussian-weighted 11x11 local window (K1=0.01, K2=0.03), scalar fallback for sub-window images. CLI: --psnr-threshold, --ssim-threshold for CI pass/fail exit codes. mypy clean. All 17 existing gen_weights tests continue to pass. Smoke tests cover PPM read (both formats + comments), PSNR identical (inf), SSIM identical (~1), CLI pass/fail thresholds, and error handling."
     },
     {
       "id": "US-033",
