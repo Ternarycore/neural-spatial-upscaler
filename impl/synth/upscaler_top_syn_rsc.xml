@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="upscaler_top_pll" Register="9" Alu="7" Lut="3" T_Register="117(9)" T_Alu="75(7)" T_Lut="222(3)" T_Bsram="1(0)">
+ <SubModule name="u_top" Register="16" Lut="16" T_Register="108(16)" T_Alu="68(0)" T_Lut="219(16)" T_Bsram="1(0)">
+  <SubModule name="u_line_buffer" Register="16" Alu="8" Lut="24" Bsram="1" T_Register="16(16)" T_Alu="8(8)" T_Lut="24(24)" T_Bsram="1(1)"/>
+  <SubModule name="u_cnn_kernel" Register="8" T_Register="8(8)"/>
+  <SubModule name="u_sync_gen" Register="25" Lut="48" T_Register="25(25)" T_Lut="48(48)"/>
+  <SubModule name="u_enc_r" Register="15" Alu="20" Lut="69" T_Register="15(15)" T_Alu="20(20)" T_Lut="69(69)"/>
+  <SubModule name="u_enc_g" Register="14" Alu="20" Lut="30" T_Register="14(14)" T_Alu="20(20)" T_Lut="30(30)"/>
+  <SubModule name="u_enc_b" Register="14" Alu="20" Lut="32" T_Register="14(14)" T_Alu="20(20)" T_Lut="32(32)"/>
+  <SubModule name="u_ser_r"/>
+  <SubModule name="u_ser_g"/>
+  <SubModule name="u_ser_b"/>
+ </SubModule>
+</Module>

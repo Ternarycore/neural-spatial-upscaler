@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-synthesis-project>
+<Project>
+    <Version>beta</Version>
+    <Device id="GW1NR-9C" package="QFN88P" speed="6" partNumber="GW1NR-LV9QN88PC6/I5"/>
+    <FileList>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/ternary_mac.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/sync_gen_1080p60.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_encoder.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_serialiser.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v" type="verilog"/>
+        <File path="/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v" type="verilog"/>
+    </FileList>
+    <OptionList>
+        <Option type="disable_insert_pad" value="0"/>
+        <Option type="global_freq" value="50.000"/>
+        <Option type="looplimit" value="2000"/>
+        <Option type="output_file" value="/Users/yoda/hwsw/neural-spatial-upscaler/impl/gwsynthesis/project.vg"/>
+        <Option type="print_all_synthesis_warning" value="0"/>
+        <Option type="ram_rw_check" value="0"/>
+        <Option type="vcc" value="1.2"/>
+        <Option type="verilog_language" value="verilog-2001"/>
+        <Option type="vhdl_language" value="vhdl-1993"/>
+    </OptionList>
+</Project>

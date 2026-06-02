@@ -1,0 +1,23 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/ternary_mac.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v'
+ERROR (EX3863) : Syntax error near '''("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":63)
+WARN  (EX3012) : Empty statement in sequential block("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":63)
+ERROR (EX3863) : Syntax error near '''("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":65)
+WARN  (EX3012) : Empty statement in sequential block("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":65)
+ERROR (EX3863) : Syntax error near '''("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":73)
+ERROR (EX3863) : Syntax error near '''("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":112)
+WARN  (EX3012) : Empty statement in sequential block("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":112)
+ERROR (EX3320) : Multiple packed dimensions are not allowed in this mode of Verilog("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":107)
+ERROR (EX3928) : Module 'line_buffer' is ignored due to previous errors("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":125)
+Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v' ignored due to errors
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/sync_gen_1080p60.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_encoder.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_serialiser.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v'
+ERROR (EX3320) : Multiple packed dimensions are not allowed in this mode of Verilog("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v":57)
+ERROR (EX3320) : Multiple packed dimensions are not allowed in this mode of Verilog("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v":91)
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v'
+GowinSynthesis finish

@@ -1,0 +1,60 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/ternary_mac.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/sync_gen_1080p60.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_encoder.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_serialiser.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v'
+Analyzing Verilog file '/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v'
+Compiling module 'upscaler_top_pll'("/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v":22)
+Compiling module 'upscaler_top'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/upscaler_top.v":22)
+Compiling module 'line_buffer'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":9)
+Extracting RAM for identifier 'line_buf_ram'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":28)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 10("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":34)
+WARN  (EX3791) : Expression size 3 truncated to fit in target size 2("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":40)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":43)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 2("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":80)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 2("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":82)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 10("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":90)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 10("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/line_buffer.v":91)
+Compiling module 'cnn_kernel_3x3'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":14)
+Compiling module 'ternary_mac'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/ternary_mac.v":16)
+Compiling module 'sync_gen_1080p60'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/sync_gen_1080p60.v":18)
+Compiling module 'tmds_encoder'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_encoder.v":17)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 6("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_encoder.v":62)
+Compiling module 'tmds_serialiser'("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/tmds_serialiser.v":24)
+NOTE  (EX0101) : Current top module is "upscaler_top_pll"
+WARN  (EX0205) : Instance "u_pll" 's parameter "ODIV_SEL" value invalid, replaced by default value "8"("/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v":61)
+WARN  (EX0214) : Instance "u_pll" 's parameter "DYN_SDIV_SEL" value must be an even number from 2 to 128, replaced by default value "2"("/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v":61)
+WARN  (EX0206) : Instance "u_pll" 's parameter "DEVICE" value invalid("/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v":61)
+WARN  (EX0210) : Invalid VCO frequency "(FCLKIN*(FBDIV_SEL+1)*ODIV_SEL)/(IDIV_SEL+1)" to instance "u_pll", suitable range is from 400MHz to 1200MHz("/Users/yoda/hwsw/neural-spatial-upscaler/synth/upscaler_top_pll.v":61)
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r0c0" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":50)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r0c1" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":55)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r0c2" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":60)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r1c0" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":67)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r1c1" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":72)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r1c2" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":77)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r2c0" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":84)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r2c1" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":89)
+WARN  (NL0002) : The module "ternary_mac" instantiated to "u_mac_r2c2" is swept in optimizing("/Users/yoda/hwsw/neural-spatial-upscaler/rtl/cnn_kernel_3x3.v":94)
+[95%] Generate netlist file "/Users/yoda/hwsw/neural-spatial-upscaler/impl/synth/upscaler_top.json" completed
+[100%] Generate report file "/Users/yoda/hwsw/neural-spatial-upscaler/impl/synth/upscaler_top_syn.rpt.html" completed
+GowinSynthesis finish
