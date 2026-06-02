@@ -177,5 +177,17 @@
        Physical flash/HDMI validation pending human operator with hardware.
        Known: Tang Nano 9K max = 720p60 per OQ-001 (acceptance says 1080p60).
        All 5 existing sim regressions continue to pass (1320/1320 checks).
-       Files: scripts/flash_tang_nano_9k.sh (new), docs/hardware_validation.md
-       (new), synth/upscaler_top_pll.v (updated)
+        Files: scripts/flash_tang_nano_9k.sh (new), docs/hardware_validation.md
+        (new), synth/upscaler_top_pll.v (updated)
+
+2026-06-02  US-031  PASS  Round-trip quantisation error analysis
+        Added reconstruct(), compute_errors(), print_error_report() to gen_weights.py.
+        New --analyze and --error-threshold CLI flags for round-trip validation.
+        Error metric: Normalised Mean Absolute Error (NMAE = 100*MAE/mean|original|).
+        Exit code 1 when NMAE exceeds threshold (default 5%).
+        Created scripts/test_gen_weights.py: 17 pytest tests covering quantise
+        edge cases, reconstruct, error computation, ternary-trained weights,
+        CLI --analyze pass/fail/integration. 17/17 pass, mypy clean.
+        Verified: ternary-aware trained weights (noise +/-0.05) produce
+        NMAE < 5% at threshold 0.3.
+        Files: scripts/gen_weights.py (updated), scripts/test_gen_weights.py (new)

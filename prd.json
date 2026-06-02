@@ -2,7 +2,7 @@
   "project": "Neural Spatial Upscaler Module",
   "branchName": "ralph/upscaler-rtl",
   "version": "0.1.0",
-  "last_updated": "2026-06-01",
+  "last_updated": "2026-06-02",
   "status": "in_progress",
   "description": "Real-time 240p→1080p spatial super-resolution FPGA module using ternary CNN kernels on Gowin Tang Nano fabric. No external DDR, no CPU softcore, single-clock-cycle pipeline.",
   "codename": "upscaler",
@@ -374,8 +374,8 @@
         "Error metric documented (MSE, MAE, or cosine similarity — document choice)"
       ],
       "priority": 22,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Round-trip quantisation error analysis implemented. Added reconstruct(), compute_errors(), print_error_report() to gen_weights.py. New --analyze and --error-threshold CLI flags. Error metric: Normalised Mean Absolute Error (NMAE = 100*MAE/mean|original|). Exit code 1 when NMAE > threshold (default 5%). Created scripts/test_gen_weights.py with 17 pytest tests covering: quantise edge cases, reconstruct, error computation, ternary-trained weights (<5% NMAE), CLI --analyze pass/fail/integration. All 17 tests pass, mypy clean. Verified: ternary-aware trained weights (noise +/-0.05) produce NMAE < 5% at threshold 0.3.",
       "depends_on": [
         "US-030"
       ]
