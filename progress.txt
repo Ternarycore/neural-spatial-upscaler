@@ -83,15 +83,20 @@
          Regression: synth/run_synth_cnn_kernel.sh (5/5 checks pass, deterministic)
          Files: synth/run_synth_cnn_kernel.sh (new), synth/*.v (synthesis test artifacts)
 
-2026-06-02  US-022  PASS  Implemented TMDS sync generation (1080p60 CTA-861)
-         Created rtl/sync_gen_1080p60.v: counters (h 0–2199, v 0–1124)
-         HSYNC=44px at h=2008–2051, VSYNC=5 lines at v=1084–1088
-         DE=1920×1080 active, all outputs registered
-         Testbench: sim/tb_sync_gen.v — 23 self-checking assertions
-         Verified: H_TOTAL=2200, H_SYNC=44, DE=1920/line, front porch=88
-         back porch=148, V_SYNC=5×2200=11000, frame=24750000ns
-         DE never overlaps sync, HSYNC toggles during VSYNC
-         Regression: sim/run_tb_sync_gen.sh (23/23 pass)
-         Icarus Verilog 13.0, VCD: sim/tb_sync_gen.vcd
-         Files: rtl/sync_gen_1080p60.v (new), sim/tb_sync_gen.v (new),
-         sim/run_tb_sync_gen.sh (new)
+2026-06-02  US-023  PASS  TMDS subsystem timing closure analysis
+        Synthesis: 191 T_LUT, 77 registers, 0 DSP, 0 BRAM on GW1NR-LV9QN88PC6/I5
+        Created rtl/tmds_subsystem.v: TMDS subsystem wrapper (sync gen + 3x encoder
+        + 3x serialiser + test pattern generator + TMDS clock output via ELVDS_OBUF)
+        Timing findings — 1080p60 (742.5 MHz FCLK) NOT achievable on Tang Nano 9K:
+        - GW1NR-9 speed grade -6 OSER10 max FCLK ≈ 400 MHz
+        - PLL ODIV_SEL min = 2 caps FCLK at VCO/2, VCO max 800 MHz → FCLK max 400 MHz
+        - PLL DYN_SDIV_SEL must be even (2–128), limiting pixel clock granularity
+        - Recommended fallback: 720p60 (74.25 MHz PCLK, 371.25 MHz FCLK)
+        - 1080p60 target requires Tang Nano 20K (GW2AR-18) with higher speed grade
+        Scripts: synth/run_synth_tmds.sh (resource analysis + warning checks)
+        synth/tmds_subsystem_pll_test.v (PLL-inclusive test wrapper)
+        Constraints: constraints/tmds.sdc (clock timing), updated tang_nano_9k.cst
+        OQ-001 resolved: Tang Nano 9K max standard res = 720p60
+        Files: rtl/tmds_subsystem.v, synth/run_synth_tmds.sh,
+        synth/pnr_tmds.tcl, synth/tmds_subsystem_pll_test.v,
+        constraints/tmds.sdc, constraints/tang_nano_9k.cst (updated)

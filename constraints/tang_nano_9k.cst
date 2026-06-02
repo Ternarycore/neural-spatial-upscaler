@@ -9,8 +9,8 @@
 // reference design (hdmi.cst, svo_hdmi_top.v).
 
 // ── Clock input (27 MHz onboard oscillator) ──
-IO_LOC "clk" 52;
-IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "clk_27m" 52;
+IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // ── Reset (active-low, button) ──
 IO_LOC "rst_n" 4;

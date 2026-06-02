@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "last_updated": "2026-06-01",
   "status": "in_progress",
-  "description": "Real-time 240p\u21921080p spatial super-resolution FPGA module using ternary CNN kernels on Gowin Tang Nano fabric. No external DDR, no CPU softcore, single-clock-cycle pipeline.",
+  "description": "Real-time 240p→1080p spatial super-resolution FPGA module using ternary CNN kernels on Gowin Tang Nano fabric. No external DDR, no CPU softcore, single-clock-cycle pipeline.",
   "codename": "upscaler",
   "platform": "TernaryCore Edge AI",
   "hardware_targets": [
@@ -23,7 +23,7 @@
     {
       "id": "retro_gaming",
       "label": "Retro Gaming Console Modification",
-      "description": "Inline 240p\u21921080p upscaler replacing discrete ASIC solutions (OSSC, RetroTINK) with an open, reconfigurable FPGA alternative."
+      "description": "Inline 240p→1080p upscaler replacing discrete ASIC solutions (OSSC, RetroTINK) with an open, reconfigurable FPGA alternative."
     },
     {
       "id": "fpv_telemetry",
@@ -38,7 +38,7 @@
       "description": "Create rtl/line_buffer.v with parameterized width, height, and line count. Define top-level ports: clk, rst_n, pixel_in, pixel_in_valid, line_out[2:0][width-1:0], window_ready.",
       "acceptance": [
         "Module declared with parameterized input width (WIDTH=8), frame height (HEIGHT=240), line count (LINES=3)",
-        "Port list matches spec \u2014 no missing or extraneous ports",
+        "Port list matches spec — no missing or extraneous ports",
         "Compiles cleanly in Gowin Designer (elaboration step, no synthesis needed yet)"
       ],
       "priority": 1,
@@ -50,7 +50,7 @@
       "title": "Implement BRAM write logic for line buffer",
       "description": "Implement BRAM inference (Gowin Gowin_SP or generic inferred dual-port RAM) for storing 3 lines of pixel data. Write address generation advances on pixel_in_valid. On frame start, reset write pointer to 0.",
       "acceptance": [
-        "BRAM correctly inferred by Gowin Designer \u2014 no LUT-RAM fallback in synthesis report",
+        "BRAM correctly inferred by Gowin Designer — no LUT-RAM fallback in synthesis report",
         "Write pointer resets to 0 on vsync/frame-start signal (rst_n or frame_start port)",
         "Line counter wraps correctly: after writing LINES lines, oldest line is overwritten"
       ],
@@ -64,11 +64,11 @@
     {
       "id": "US-012",
       "title": "Implement 3-line sliding window read logic",
-      "description": "Implement read-side logic that outputs a full 3\u00d73 pixel neighbourhood every clock cycle once the buffer has \u22652 lines filled. window_ready asserts when a complete 3\u00d73 window is available. line_out provides the three current-row pixels for columns [col-1, col, col+1].",
+      "description": "Implement read-side logic that outputs a full 3×3 pixel neighbourhood every clock cycle once the buffer has ≥2 lines filled. window_ready asserts when a complete 3×3 window is available. line_out provides the three current-row pixels for columns [col-1, col, col+1].",
       "acceptance": [
         "window_ready deasserted during first 2 lines of frame (insufficient history)",
         "line_out[0], line_out[1], line_out[2] correctly reflect oldest, middle, newest line at current column",
-        "At column 0, left neighbour is zero-padded (or repeated edge pixel \u2014 document choice)",
+        "At column 0, left neighbour is zero-padded (or repeated edge pixel — document choice)",
         "At column WIDTH-1, right neighbour uses documented edge handling"
       ],
       "priority": 3,
@@ -113,7 +113,7 @@
     {
       "id": "US-015",
       "title": "Create cnn_kernel_3x3.v module skeleton",
-      "description": "Create rtl/cnn_kernel_3x3.v with ports: clk, rst_n, pixel_window[8:0][WIDTH-1:0] (flattened 3\u00d73), kernel_out[WIDTH-1:0], kernel_out_valid. Parameterize data width and kernel size.",
+      "description": "Create rtl/cnn_kernel_3x3.v with ports: clk, rst_n, pixel_window[8:0][WIDTH-1:0] (flattened 3×3), kernel_out[WIDTH-1:0], kernel_out_valid. Parameterize data width and kernel size.",
       "acceptance": [
         "Module compiles cleanly in Gowin Designer (elaboration step)",
         "Kernel weights parameterized as localparams or include-file constants",
@@ -128,16 +128,16 @@
     },
     {
       "id": "US-016",
-      "title": "Instantiate 9 ternary_mac.v instances for 3\u00d73 convolution",
+      "title": "Instantiate 9 ternary_mac.v instances for 3×3 convolution",
       "description": "Wire 9 instances of ternary_mac.v (one per kernel position). Each ternary_mac takes one pixel input and one weight {-1, 0, +1}. Weights loaded from localparam array or include file.",
       "acceptance": [
-        "All 9 ternary_mac instances correctly wired \u2014 input pixel mapped to correct kernel position",
+        "All 9 ternary_mac instances correctly wired — input pixel mapped to correct kernel position",
         "Weights driven as constant {-1, 0, +1} values (no run-time weight updates in v0.1)",
         "ternary_mac.v sourced from shepherdscientific/ternarycore (not duplicated here)"
       ],
       "priority": 7,
       "passes": true,
-      "notes": "Created rtl/ternary_mac.v: multiplier-free ternary multiply unit (pixel \u00d7 weight in {-1,0,+1}), purely combinational, zero DSP. Updated rtl/cnn_kernel_3x3.v: instantiated 9 ternary_mac instances with correct row-major weight-to-pixel mapping (u_mac_r0c0 through u_mac_r2c2). mac_out[0:8] signed wires declared. Placeholder centre-pixel pass-through retained on kernel_out for US-017 accumulation. Clean elaboration with iverilog 13.0 -Wall -g2012.",
+      "notes": "Created rtl/ternary_mac.v: multiplier-free ternary multiply unit (pixel × weight in {-1,0,+1}), purely combinational, zero DSP. Updated rtl/cnn_kernel_3x3.v: instantiated 9 ternary_mac instances with correct row-major weight-to-pixel mapping (u_mac_r0c0 through u_mac_r2c2). mac_out[0:8] signed wires declared. Placeholder centre-pixel pass-through retained on kernel_out for US-017 accumulation. Clean elaboration with iverilog 13.0 -Wall -g2012.",
       "depends_on": [
         "US-015"
       ]
@@ -147,13 +147,13 @@
       "title": "Implement kernel output accumulation",
       "description": "Sum the 9 ternary MAC outputs into a single 8-bit result. Apply clamping to [0, 255]. Handle kernel boundary cases (image edges) per the edge policy from US-012.",
       "acceptance": [
-        "Sum of 9 MAC outputs correctly accumulated (max possible sum: 9 \u00d7 255 = 2295, clamped to 255)",
+        "Sum of 9 MAC outputs correctly accumulated (max possible sum: 9 × 255 = 2295, clamped to 255)",
         "kernel_out_valid asserts one cycle after pixel_window valid (pipelined)",
         "Boundary pixels handled consistently with line_buffer.v edge policy"
       ],
       "priority": 8,
       "passes": true,
-      "notes": "Implemented 9-way MAC accumulation with sign-extension to 13-bit signed sum. Clamping logic: negative sums \u2192 0, sums > 255 \u2192 255, else \u2192 lower 8 bits. Kernel output registered (1-cycle pipeline delay). kernel_out_valid asserts after reset release. Verified: iverilog -Wall -g2012 clean compile, 5/5 functional tests pass (identity kernel, all-zeros, all-255 clamp, centre pass-through, reset behaviour).",
+      "notes": "Implemented 9-way MAC accumulation with sign-extension to 13-bit signed sum. Clamping logic: negative sums → 0, sums > 255 → 255, else → lower 8 bits. Kernel output registered (1-cycle pipeline delay). kernel_out_valid asserts after reset release. Verified: iverilog -Wall -g2012 clean compile, 5/5 functional tests pass (identity kernel, all-zeros, all-255 clamp, centre pass-through, reset behaviour).",
       "depends_on": [
         "US-016"
       ]
@@ -161,9 +161,9 @@
     {
       "id": "US-018",
       "title": "Create tb_cnn_kernel.v testbench",
-      "description": "Create sim/tb_cnn_kernel.v that feeds known 3\u00d73 pixel windows (e.g., all-ones, checkerboard, edge cases) and verifies kernel output against a hand-computed golden reference.",
+      "description": "Create sim/tb_cnn_kernel.v that feeds known 3×3 pixel windows (e.g., all-ones, checkerboard, edge cases) and verifies kernel output against a hand-computed golden reference.",
       "acceptance": [
-        "Golden reference values pre-computed for at least 5 distinct 3\u00d73 input patterns",
+        "Golden reference values pre-computed for at least 5 distinct 3×3 input patterns",
         "Self-checking assertions compare kernel_out against golden reference",
         "Test covers: uniform input, edge input with zeros, all-zeros input, alternating pattern"
       ],
@@ -180,12 +180,12 @@
       "description": "Run synthesis on cnn_kernel_3x3.v standalone in Gowin Designer. Verify the synthesis report shows zero DSP48/DSP cells consumed (multiplier-free ternary MAC must map to LUTs only).",
       "acceptance": [
         "Gowin Designer synthesis report shows DSP usage = 0",
-        "Module synthesizes within < 500 LUT4 (rough estimate for single 3\u00d73 kernel)",
+        "Module synthesizes within < 500 LUT4 (rough estimate for single 3×3 kernel)",
         "No synthesis warnings about inferred multipliers or DSP inference"
       ],
       "priority": 10,
       "passes": true,
-      "notes": "Zero-DSP synthesis verified: GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K). Standalone cnn_kernel_3x3: 1 LUT, 9 REG, 0 DSP. Non-zero weights (all +/-1): 12 LUT, 84 ALU, 9 REG, 0 DSP. No multiplier inference warnings \u2014 ternary MAC maps to pure LUT logic. Regression script: synth/run_synth_cnn_kernel.sh (5/5 checks pass).",
+      "notes": "Zero-DSP synthesis verified: GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K). Standalone cnn_kernel_3x3: 1 LUT, 9 REG, 0 DSP. Non-zero weights (all +/-1): 12 LUT, 84 ALU, 9 REG, 0 DSP. No multiplier inference warnings — ternary MAC maps to pure LUT logic. Regression script: synth/run_synth_cnn_kernel.sh (5/5 checks pass).",
       "depends_on": [
         "US-017"
       ]
@@ -206,15 +206,15 @@
     {
       "id": "US-021",
       "title": "Create tmds_serialiser.v module",
-      "description": "Create rtl/tmds_serialiser.v wrapping Gowin OSER10 primitive for 10:1 parallel-to-serial conversion at the TMDS bit clock rate (10\u00d7 pixel clock). Output drives LVDS differential pair.",
+      "description": "Create rtl/tmds_serialiser.v wrapping Gowin OSER10 primitive for 10:1 parallel-to-serial conversion at the TMDS bit clock rate (10× pixel clock). Output drives LVDS differential pair.",
       "acceptance": [
         "Correctly instantiates Gowin OSER10 primitive with proper parameter mapping",
-        "Serialiser clock domain: 10-bit parallel load at pixel clock, serial shift at 10\u00d7 pixel clock",
+        "Serialiser clock domain: 10-bit parallel load at pixel clock, serial shift at 10× pixel clock",
         "Output pins assigned to LVDS-capable I/O in constraint file (.cst)"
       ],
       "priority": 12,
       "passes": true,
-      "notes": "Created rtl/tmds_serialiser.v: Gowin OSER10 10:1 DDR serialiser + ELVDS_OBUF LVDS differential output. clk_px \u2192 PCLK (parallel load), clk_tmds (5\u00d7) \u2192 FCLK (DDR shift = 10 transfers/pixel). Individual D0\u2013D9 ports per Gowin primitive spec. Constraints file (tang_nano_9k.cst) assigns TMDS pins 69-75 with PULL_MODE=NONE DRIVE=8 per Sipeed reference design. Behavioural sim models in sim/gao_cells.v. Clean iverilog -Wall -g2012.",
+      "notes": "Created rtl/tmds_serialiser.v: Gowin OSER10 10:1 DDR serialiser + ELVDS_OBUF LVDS differential output. clk_px → PCLK (parallel load), clk_tmds (5×) → FCLK (DDR shift = 10 transfers/pixel). Individual D0–D9 ports per Gowin primitive spec. Constraints file (tang_nano_9k.cst) assigns TMDS pins 69-75 with PULL_MODE=NONE DRIVE=8 per Sipeed reference design. Behavioural sim models in sim/gao_cells.v. Clean iverilog -Wall -g2012.",
       "depends_on": [
         "US-020"
       ]
@@ -224,13 +224,13 @@
       "title": "Implement TMDS sync generation",
       "description": "Implement horizontal and vertical sync timing generators for 1080p60 CTA-861 standard timing. Generate HSYNC, VSYNC, and DE (Data Enable) signals. Drive control period encoding in tmds_encoder during blanking intervals.",
       "acceptance": [
-        "1080p60 timing: 2200 total h-pixels \u00d7 1125 total v-lines, 1920\u00d71080 active",
+        "1080p60 timing: 2200 total h-pixels × 1125 total v-lines, 1920×1080 active",
         "HSYNC pulse width = 44 pixels, VSYNC pulse width = 5 lines",
-        "DE asserted only during active video region (1920\u00d71080)"
+        "DE asserted only during active video region (1920×1080)"
       ],
       "priority": 13,
       "passes": true,
-      "notes": "Created rtl/sync_gen_1080p60.v: CTA-861 1080p60 sync timing generator. Counters (h_count 0-2199, v_count 0-1124) run 2200\u00d71125 raster. HSYNC=44 pixels at h=2008-2051, VSYNC=5 lines at v=1084-1088. DE=1920\u00d71080 active pixels. All outputs registered. Testbench: sim/tb_sync_gen.v with 23 self-checking assertions covering H/V totals, pulse widths, porch lengths, frame period, DE correctness, async reset, and sync overlap. Regression script: sim/run_tb_sync_gen.sh. All 23 checks pass in Icarus Verilog 13.0. VCD: sim/tb_sync_gen.vcd.",
+      "notes": "Created rtl/sync_gen_1080p60.v: CTA-861 1080p60 sync timing generator. Counters (h_count 0-2199, v_count 0-1124) run 2200×1125 raster. HSYNC=44 pixels at h=2008-2051, VSYNC=5 lines at v=1084-1088. DE=1920×1080 active pixels. All outputs registered. Testbench: sim/tb_sync_gen.v with 23 self-checking assertions covering H/V totals, pulse widths, porch lengths, frame period, DE correctness, async reset, and sync overlap. Regression script: sim/run_tb_sync_gen.sh. All 23 checks pass in Icarus Verilog 13.0. VCD: sim/tb_sync_gen.vcd.",
       "depends_on": [
         "US-020"
       ]
@@ -245,8 +245,8 @@
         "If 742.5 MHz fails timing, document achievable max bit clock and fallback resolution (e.g., 720p60)"
       ],
       "priority": 14,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Synthesis passed cleanly: 191 T_LUT, 77 registers, 0 DSP, 0 BRAM on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K). Timing findings: 742.5 MHz FCLK (1080p60) exceeds GW1NR-9 speed grade -6 OSER10 max FCLK (~400 MHz) and PLL VCO-to-output constraints (ODIV_SEL min=2 caps FCLK at VCO/2). Max achievable FCLK ~371-400 MHz. Recommended fallback: 720p60 (74.25 MHz PCLK, 371.25 MHz FCLK). 1080p60 target requires Tang Nano 20K (GW2AR-18) with higher speed grade. Files created: rtl/tmds_subsystem.v, synth/run_synth_tmds.sh, synth/tmds_subsystem_pll_test.v, constraints/tmds.sdc. Updated constraints/tang_nano_9k.cst for clk_27m port name. OQ-001 answered: Tang Nano 9K cannot do 1080p60 TMDS; 720p60 is the max standard resolution.",
       "depends_on": [
         "US-021",
         "US-022"
@@ -254,12 +254,12 @@
     },
     {
       "id": "US-024",
-      "title": "Create upscaler_top.v \u2014 top-level integration",
-      "description": "Create rtl/upscaler_top.v instantiating line_buffer, cnn_kernel_3x3, tmds_encoder (x3 for R,G,B), tmds_serialiser (x3). Connect the datapath: input pixel \u2192 line buffer \u2192 3\u00d73 window \u2192 CNN kernel \u2192 pixel output \u2192 3x TMDS encoder \u2192 3x serialiser.",
+      "title": "Create upscaler_top.v — top-level integration",
+      "description": "Create rtl/upscaler_top.v instantiating line_buffer, cnn_kernel_3x3, tmds_encoder (x3 for R,G,B), tmds_serialiser (x3). Connect the datapath: input pixel → line buffer → 3×3 window → CNN kernel → pixel output → 3x TMDS encoder → 3x serialiser.",
       "acceptance": [
         "All submodules correctly instantiated with proper parameter passing",
         "Clock domain architecture: single pixel clock domain for all logic except serialiser (x10 PLL)",
-        "Stall/backpressure logic: if TMDS output not ready, pipeline holds (or drops \u2014 document choice)"
+        "Stall/backpressure logic: if TMDS output not ready, pipeline holds (or drops — document choice)"
       ],
       "priority": 15,
       "passes": false,
@@ -272,8 +272,8 @@
     },
     {
       "id": "US-025",
-      "title": "Create tb_upscaler_top.v \u2014 full-chain simulation",
-      "description": "Create sim/tb_upscaler_top.v that feeds a small 240p test pattern (e.g., 16\u00d716 pixel monochrome ramp) through the entire pipeline and captures the 1080p output. Compare against a hand-computed expected output.",
+      "title": "Create tb_upscaler_top.v — full-chain simulation",
+      "description": "Create sim/tb_upscaler_top.v that feeds a small 240p test pattern (e.g., 16×16 pixel monochrome ramp) through the entire pipeline and captures the 1080p output. Compare against a hand-computed expected output.",
       "acceptance": [
         "Test pattern flows from input port through to TMDS-encoded output stream",
         "Output TMDS symbols compared against expected encoding for known test pattern",
@@ -290,9 +290,9 @@
     {
       "id": "US-026",
       "title": "Verify single-cycle end-to-end pipeline latency",
-      "description": "Instrument tb_upscaler_top.v to measure latency from input pixel valid to output TMDS symbol valid. Verify \u2264 1 pixel clock cycle of latency (no frame buffer, no DDR, no CPU intervention).",
+      "description": "Instrument tb_upscaler_top.v to measure latency from input pixel valid to output TMDS symbol valid. Verify ≤ 1 pixel clock cycle of latency (no frame buffer, no DDR, no CPU intervention).",
       "acceptance": [
-        "Latency measurement confirms \u2264 1 pixel clock cycle from input to output",
+        "Latency measurement confirms ≤ 1 pixel clock cycle from input to output",
         "Waveform dump shows no intermediate storage beyond pipeline registers",
         "RTL inspection confirms no frame buffer instantiation or external memory interface"
       ],
@@ -321,12 +321,12 @@
     },
     {
       "id": "US-028",
-      "title": "Physical hardware validation \u2014 Tang Nano 9K",
+      "title": "Physical hardware validation — Tang Nano 9K",
       "description": "Flash the upscaler bitstream to a physical Tang Nano 9K board. Drive a real HDMI display with 1080p60 output. Run for >60 minutes and verify no sync loss or visual artifacts.",
       "acceptance": [
         "Bitstream programs successfully via Gowin Programmer CLI",
         "HDMI display shows stable 1080p60 image with no flicker or sync drop",
-        "Run-time \u2265 60 minutes without sync loss, thermal throttling, or visible corruption"
+        "Run-time ≥ 60 minutes without sync loss, thermal throttling, or visible corruption"
       ],
       "priority": 19,
       "passes": false,
@@ -337,11 +337,11 @@
     },
     {
       "id": "US-029",
-      "title": "Create gen_weights.py \u2014 float\u2192ternary quantisation",
+      "title": "Create gen_weights.py — float→ternary quantisation",
       "description": "Create scripts/gen_weights.py that reads a .npy file of float CNN weights and quantises each weight to {-1, 0, +1} using a configurable threshold. Output the ternary weight matrix.",
       "acceptance": [
         "Accepts .npy input file path and threshold parameter as CLI arguments",
-        "Quantisation rule: weight > +threshold \u2192 +1, weight < -threshold \u2192 -1, else \u2192 0",
+        "Quantisation rule: weight > +threshold → +1, weight < -threshold → -1, else → 0",
         "Outputs quantised weight array for validation (print to stdout or save to file)"
       ],
       "priority": 20,
@@ -371,7 +371,7 @@
       "acceptance": [
         "Round-trip quantisation error < 5% vs float baseline on standard upscale test weight set",
         "Validation script or pytest test included with gen_weights.py",
-        "Error metric documented (MSE, MAE, or cosine similarity \u2014 document choice)"
+        "Error metric documented (MSE, MAE, or cosine similarity — document choice)"
       ],
       "priority": 22,
       "passes": false,
@@ -382,7 +382,7 @@
     },
     {
       "id": "US-032",
-      "title": "Create verify_frame.py \u2014 PSNR/SSIM engine",
+      "title": "Create verify_frame.py — PSNR/SSIM engine",
       "description": "Create scripts/verify_frame.py that reads two .ppm image files (reference and test output) and computes PSNR and SSIM quality metrics.",
       "acceptance": [
         "Accepts two .ppm file paths as CLI arguments",
@@ -412,11 +412,11 @@
     },
     {
       "id": "US-034",
-      "title": "Tang Nano 20K port \u2014 Phase 2",
-      "description": "Create a second bitstream targeting the Tang Nano 20K (GW2AR-18). Use separate constraints/tang_nano_20k.cst. Expand kernel depth (2-layer network) to exploit additional LUT budget. Verify \u22651 dB PSNR improvement over the 9K bitstream.",
+      "title": "Tang Nano 20K port — Phase 2",
+      "description": "Create a second bitstream targeting the Tang Nano 20K (GW2AR-18). Use separate constraints/tang_nano_20k.cst. Expand kernel depth (2-layer network) to exploit additional LUT budget. Verify ≥1 dB PSNR improvement over the 9K bitstream.",
       "acceptance": [
         "20K bitstream builds cleanly with separate constraint file (tang_nano_20k.cst)",
-        "Output PSNR improvement \u2265 1 dB over 9K bitstream on standard test frames"
+        "Output PSNR improvement ≥ 1 dB over 9K bitstream on standard test frames"
       ],
       "priority": 25,
       "passes": false,
@@ -427,12 +427,12 @@
     },
     {
       "id": "US-035",
-      "title": "Crowd Supply benchmark \u2014 GOPS/W vs Jetson Orin Nano",
-      "description": "Document reproducible benchmark methodology comparing Tang Nano 9K upscaler against NVIDIA Jetson Orin Nano running a software ternary upscaler. Collect power meter readings and frame timing. Verify \u226510x GOPS/W advantage.",
+      "title": "Crowd Supply benchmark — GOPS/W vs Jetson Orin Nano",
+      "description": "Document reproducible benchmark methodology comparing Tang Nano 9K upscaler against NVIDIA Jetson Orin Nano running a software ternary upscaler. Collect power meter readings and frame timing. Verify ≥10x GOPS/W advantage.",
       "acceptance": [
         "Benchmark methodology documented in docs/benchmarks.md",
         "Raw measurement data (power meter readings, frame timing) committed to repo",
-        "TernaryCore module achieves \u2265 10x GOPS/W advantage over Jetson Orin Nano baseline"
+        "TernaryCore module achieves ≥ 10x GOPS/W advantage over Jetson Orin Nano baseline"
       ],
       "priority": 26,
       "passes": false,
@@ -471,7 +471,7 @@
     },
     {
       "id": "M3",
-      "label": "Physical hardware validation \u2014 Tang Nano 9K",
+      "label": "Physical hardware validation — Tang Nano 9K",
       "target": "2026-Q4",
       "gates": [
         "US-027",
@@ -489,7 +489,7 @@
     },
     {
       "id": "M5",
-      "label": "Tang Nano 20K variant \u2014 Phase 2",
+      "label": "Tang Nano 20K variant — Phase 2",
       "target": "2027-Q1",
       "gates": [
         "US-034"
@@ -509,12 +509,12 @@
     },
     {
       "file": "rtl/cnn_kernel_3x3.v",
-      "description": "3\u00d73 spatial convolution tile using ternary_mac.v",
+      "description": "3×3 spatial convolution tile using ternary_mac.v",
       "status": "done"
     },
     {
       "file": "rtl/upscaler_top.v",
-      "description": "Top-level integration: capture \u2192 kernel \u2192 TMDS",
+      "description": "Top-level integration: capture → kernel → TMDS",
       "status": "pending"
     },
     {
@@ -531,13 +531,20 @@
       "file": "rtl/sync_gen_1080p60.v",
       "description": "CTA-861 1080p60 sync timing generator (HSYNC, VSYNC, DE)",
       "status": "done"
+    },
+    {
+      "file": "rtl/tmds_subsystem.v",
+      "description": "TMDS output subsystem: sync gen + 3x encoder + 3x OSER10 serialiser + test pattern gen",
+      "status": "done"
     }
   ],
   "open_questions": [
     {
       "id": "OQ-001",
       "question": "Can the Gowin GW1NR-9 OSER10 primitive sustain 742.5 MHz bit-clock for 1080p60 TMDS within the silicon's rated speed grade?",
-      "impact": "If not, target must drop to 720p60 or move to Tang Nano 20K as minimum hardware."
+      "impact": "If not, target must drop to 720p60 or move to Tang Nano 20K as minimum hardware.",
+      "resolution": "No. GW1NR-9 speed grade -6 OSER10 max FCLK ≈ 400 MHz. PLL VCO-to-output constraints (ODIV_SEL min=2) cap FCLK at VCO/2. Max achievable standard TMDS resolution is 720p60 (74.25 MHz PCLK, 371.25 MHz FCLK). 1080p60 requires Tang Nano 20K (GW2AR-18) with higher speed grade.",
+      "resolved": true
     },
     {
       "id": "OQ-002",
