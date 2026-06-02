@@ -83,6 +83,15 @@
          Regression: synth/run_synth_cnn_kernel.sh (5/5 checks pass, deterministic)
          Files: synth/run_synth_cnn_kernel.sh (new), synth/*.v (synthesis test artifacts)
 
+2026-06-02  US-024  PASS  Created rtl/upscaler_top.v — top-level integration
+       Integrates: line_buffer, cnn_kernel_3x3, sync_gen_1080p60, 3x tmds_encoder,
+       3x tmds_serialiser. 3×3 sliding window via 3-row × 3-deep shift registers
+       from line_out. Single clk_px domain for all logic; clk_tmds (5×) for serialisers.
+       CNN output maps to all 3 RGB channels (grayscale). Backpressure: no explicit
+       stall; sync gen runs continuously, mux routes kernel output during DE, black else.
+       Clean iverilog -Wall -g2012 compilation + elaboration (143K .vvp).
+       File: rtl/upscaler_top.v (new)
+
 2026-06-02  US-023  PASS  TMDS subsystem timing closure analysis
         Synthesis: 191 T_LUT, 77 registers, 0 DSP, 0 BRAM on GW1NR-LV9QN88PC6/I5
         Created rtl/tmds_subsystem.v: TMDS subsystem wrapper (sync gen + 3x encoder

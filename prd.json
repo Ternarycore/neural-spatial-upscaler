@@ -262,8 +262,8 @@
         "Stall/backpressure logic: if TMDS output not ready, pipeline holds (or drops — document choice)"
       ],
       "priority": 15,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created rtl/upscaler_top.v integrating line_buffer, cnn_kernel_3x3, sync_gen_1080p60, 3x tmds_encoder, 3x tmds_serialiser. 3×3 sliding window assembled via 3-row × 3-deep shift registers from line_out. Single pixel clock domain (clk_px) for all logic; serialisers use clk_tmds (5×). CNN kernel output mapped to all 3 RGB channels (grayscale output). Backpressure strategy: no explicit stall — TMDS sync gen runs continuously, mux sends kernel output during DE, black otherwise. Clean iverilog -Wall -g2012 compilation + elaboration. File: rtl/upscaler_top.v.",
       "depends_on": [
         "US-012",
         "US-017",
@@ -515,7 +515,7 @@
     {
       "file": "rtl/upscaler_top.v",
       "description": "Top-level integration: capture → kernel → TMDS",
-      "status": "pending"
+      "status": "done"
     },
     {
       "file": "rtl/tmds_encoder.v",
