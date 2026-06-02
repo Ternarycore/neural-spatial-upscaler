@@ -143,5 +143,13 @@
         All budget checks pass. gw_sh P&R limited by Tcl interface on macOS;
         definitive resource data from GowinSynthesis standalone.
         All 5 existing simulation regressions continue to pass.
-        Files: synth/upscaler_top_pll.v, synth/run_synth_upscaler_top.sh,
-        constraints/tmds.sdc (updated: generated clock constraints)
+         Files: synth/upscaler_top_pll.v, synth/run_synth_upscaler_top.sh,
+         constraints/tmds.sdc (updated: generated clock constraints)
+
+2026-06-02  US-029  PASS  Created scripts/gen_weights.py — float→ternary quantisation
+         CLI: python3 gen_weights.py weights.npy -t 0.3 [-o out.npy] [--vh weights.vh] [-q]
+         Quantisation: w > +t → +1, w < -t → -1, else → 0. Uses numpy.load for .npy input.
+         Output modes: stdout matrix (default), .npy save (-o), Verilog .vh header (--vh).
+         Verilog emission: localparam signed [1:0] W_R0C0..W_R2C2 with 2-bit signed encoding.
+         Verified: 3×3 float matrix, 1D array, error handling, all output modes.
+         File: scripts/gen_weights.py (new, 119 lines)

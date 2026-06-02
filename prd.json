@@ -345,8 +345,8 @@
         "Outputs quantised weight array for validation (print to stdout or save to file)"
       ],
       "priority": 20,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Created scripts/gen_weights.py with numpy-based ternary quantisation. Accepts .npy input + threshold via argparse CLI. Rule: w > +t → +1, w < -t → -1, else 0. Supports: -o (save .npy), --vh (emit Verilog .vh header), -q (quiet mode). Verified: 3×3 float matrix → correct ternary output, 1D array, error handling (missing file, negative threshold). File: scripts/gen_weights.py (119 lines)."
     },
     {
       "id": "US-030",
