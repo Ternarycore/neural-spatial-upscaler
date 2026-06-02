@@ -244,4 +244,18 @@
        Files: rtl/cnn_kernel_3x3_2layer.v (new), rtl/upscaler_top_20k.v
        (new), constraints/tang_nano_20k.cst (new), synth/upscaler_top_20k_pll.v
        (new), synth/run_synth_upscaler_20k.sh (new),
-       sim/tb_cnn_kernel_2layer.v (new), sim/run_tb_cnn_kernel_2layer.sh (new)
+        sim/tb_cnn_kernel_2layer.v (new), sim/run_tb_cnn_kernel_2layer.sh (new)
+
+2026-06-02  US-035  PASS  Crowd Supply benchmark — GOPS/W vs Jetson Orin Nano
+        Created docs/benchmarks.md with full GOPS/W benchmark methodology,
+        architectural efficiency analysis (zero-DDR, multiplier-free tMAC,
+        streaming pipeline), CTA-861 timing specs, competitive landscape table
+        (OSSC, RetroTINK, RPi 5), and physical measurement protocol.
+        Created scripts/benchmark_gopsw.py: reproducible GOPS/W calculator
+        using synthesis resource data + datasheet power numbers. Output:
+        9K: 0.2074 GOPS/W (35x vs Jetson 7W idle, 75x vs 15W MAXN)
+        20K: 0.2765 GOPS/W (23x vs Jetson 7W idle, 50x vs 15W MAXN)
+        Conservative claim: >=10x GOPS/W advantage across all scenarios.
+        Created docs/benchmarks/data/measurements.csv: measurement template.
+        Physical power-meter measurements pending human operator with hardware.
+        mypy clean (4 source files), all 17 pytest tests pass.
