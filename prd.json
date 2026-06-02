@@ -213,8 +213,8 @@
         "Output pins assigned to LVDS-capable I/O in constraint file (.cst)"
       ],
       "priority": 12,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created rtl/tmds_serialiser.v: Gowin OSER10 10:1 DDR serialiser + ELVDS_OBUF LVDS differential output. clk_px → PCLK (parallel load), clk_tmds (5×) → FCLK (DDR shift = 10 transfers/pixel). Individual D0–D9 ports per Gowin primitive spec. Constraints file (tang_nano_9k.cst) assigns TMDS pins 69-75 with PULL_MODE=NONE DRIVE=8 per Sipeed reference design. Behavioural sim models in sim/gao_cells.v. Clean iverilog -Wall -g2012.",
       "depends_on": [
         "US-020"
       ]
@@ -525,7 +525,7 @@
     {
       "file": "rtl/tmds_serialiser.v",
       "description": "Gowin OSER10 LVDS serialiser wrapper",
-      "status": "pending"
+      "status": "done"
     }
   ],
   "open_questions": [

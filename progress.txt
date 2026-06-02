@@ -66,6 +66,15 @@
         Regression script: sim/run_tb_cnn_kernel.sh
         Files: sim/tb_cnn_kernel.v (new), sim/run_tb_cnn_kernel.sh (new)
 
+2026-06-02  US-021  PASS  Created rtl/tmds_serialiser.v — Gowin OSER10 10:1 DDR serializer
+       OSER10: D0-D9 parallel in, PCLK=clk_px (pixel clock), FCLK=clk_tmds (5x pixel clock)
+       ELVDS_OBUF: LVDS differential output for TMDS data channels
+       Clocking: 5x PCLK with DDR = 10 effective transitions per pixel clock
+       Constraints: tang_nano_9k.cst — pins 69-75 per Sipeed reference design
+       Sim: sim/gao_cells.v — Gowin primitive behavioural models
+       Verified: iverilog -Wall -g2012 clean compilation
+       Files: rtl/tmds_serialiser.v (new), constraints/tang_nano_9k.cst (new), sim/gao_cells.v (new)
+
 2026-06-02  US-019  PASS  Verified zero-DSP synthesis for cnn_kernel_3x3.v
         GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K part)
         Placeholder weights: 1 LUT, 9 REG, 0 DSP
