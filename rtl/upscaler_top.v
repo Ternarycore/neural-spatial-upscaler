@@ -47,7 +47,10 @@ module upscaler_top #(
     output wire         tmds_d2_p,
     output wire         tmds_d2_n,
     output wire         tmds_clk_p,
-    output wire         tmds_clk_n
+    output wire         tmds_clk_n,
+    output wire [9:0]   debug_tmds_r,
+    output wire [9:0]   debug_tmds_g,
+    output wire [9:0]   debug_tmds_b
 );
 
     // ── Line buffer ──
@@ -269,6 +272,11 @@ module upscaler_top #(
         .serial_out_p(tmds_d2_p),
         .serial_out_n(tmds_d2_n)
     );
+
+    // ── Debug: expose parallel TMDS symbols for testbench verification ──
+    assign debug_tmds_r = tmds_par_r;
+    assign debug_tmds_g = tmds_par_g;
+    assign debug_tmds_b = tmds_par_b;
 
     // ── TMDS clock output (direct LVDS, no serialiser) ──
     ELVDS_OBUF u_tmds_clk (
