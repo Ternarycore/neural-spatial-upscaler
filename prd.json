@@ -200,8 +200,8 @@
         "Output is registered (synchronous to pixel clock) for timing cleanliness"
       ],
       "priority": 11,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Created rtl/tmds_encoder.v with DVI 1.0 TMDS 8b/10b encoding: Stage 1 transition minimization (XOR/XNOR), Stage 2 DC balancing with signed running disparity register. All three modes: video data (DE=1), control period (DE=0 with 4 CTL codes), and guard band. Output fully registered. Testbench: sim/tb_tmds_encoder.v with 288 self-checking assertions covering control codes, video golden references, disparity tracking, DE toggling, DC balance boundedness, LFSR stress test, all-256 pixel validation, async reset, and back-to-back control codes. Regression script: sim/run_tb_tmds_encoder.sh. All 288 checks pass in Icarus Verilog 13.0."
     },
     {
       "id": "US-021",
@@ -520,7 +520,7 @@
     {
       "file": "rtl/tmds_encoder.v",
       "description": "TMDS 10b/8b encoder (one per RGB channel)",
-      "status": "pending"
+      "status": "done"
     },
     {
       "file": "rtl/tmds_serialiser.v",
