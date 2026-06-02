@@ -1,0 +1,3 @@
+timestamp,device,platform,power_watts,frame_rate_fps,latency_ms,tMACs,GOPSW,notes
+# Tang Nano 9K (TernaryCore) — to be populated with physical measurements
+# Jetson Orin Nano baseline — to be populated with physical measurements
