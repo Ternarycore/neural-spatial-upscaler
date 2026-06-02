@@ -10,6 +10,14 @@ Usage:
     python3 gen_weights.py weights.npy --threshold 0.3
     python3 gen_weights.py weights.npy -t 0.5 -o quantised.npy
     python3 gen_weights.py weights.npy -t 0.2 --vh weights.vh -n cnn_kernel_3x3
+    python3 gen_weights.py weights.npy -t 0.3 --analyze
+    python3 gen_weights.py weights.npy -t 0.3 --analyze --error-threshold 5.0
+
+Error metric: Normalised Mean Absolute Error (NMAE).
+    NMAE = 100 * MAE / mean(|original_weights|)
+    This expresses the average absolute reconstruction error as a percentage
+    of the average original weight magnitude.  An NMAE < 5% indicates that
+    the ternary approximation preserves ≥95% of the original weight energy.
 """
 
 import argparse
@@ -62,6 +70,53 @@ def emit_verilog_header(ternary: np.ndarray, module_name: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def reconstruct(ternary: np.ndarray) -> np.ndarray:
+    """Reconstruct float weights from ternary values (-1, 0, +1 → float)."""
+    return ternary.astype(np.float64)
+
+
+def compute_errors(original: np.ndarray, ternary: np.ndarray) -> dict:
+    """
+    Compute round-trip quantisation error metrics.
+
+    Returns dict with keys:
+        mae      — Mean Absolute Error
+        mse      — Mean Squared Error
+        nmae_pct — Normalised MAE (% of mean absolute original magnitude)
+        max_abs_err — Maximum absolute error across all weights
+    """
+    orig = original.flatten().astype(np.float64)
+    recon = reconstruct(ternary).flatten().astype(np.float64)
+
+    abs_err = np.abs(orig - recon)
+    mae = float(np.mean(abs_err))
+    mse = float(np.mean((orig - recon) ** 2))
+    mean_abs_orig = float(np.mean(np.abs(orig)))
+
+    if mean_abs_orig > 1e-12:
+        nmae_pct = 100.0 * mae / mean_abs_orig
+    else:
+        nmae_pct = 0.0 if mae < 1e-12 else float("inf")
+
+    return {
+        "mae": mae,
+        "mse": mse,
+        "nmae_pct": nmae_pct,
+        "max_abs_err": float(np.max(abs_err)),
+    }
+
+
+def print_error_report(metrics: dict) -> None:
+    """Print human-readable round-trip error report."""
+    print("─" * 52)
+    print("Round-Trip Quantisation Error Report")
+    print("─" * 52)
+    print(f"  MAE       = {metrics['mae']:.6f}")
+    print(f"  MSE       = {metrics['mse']:.6f}")
+    print(f"  NMAE      = {metrics['nmae_pct']:.4f} %")
+    print(f"  Max |Err| = {metrics['max_abs_err']:.6f}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Quantise float CNN weights to ternary {-1, 0, +1}"
@@ -78,6 +133,12 @@ def main() -> None:
                         help="Module name for .vh header (default: cnn_kernel_3x3)")
     parser.add_argument("-q", "--quiet", action="store_true",
                         help="Suppress stdout matrix output")
+    parser.add_argument("--analyze", action="store_true",
+                        help="Compute and display round-trip quantisation "
+                             "error metrics (MAE, MSE, NMAE)")
+    parser.add_argument("--error-threshold", type=float, default=5.0,
+                        help="Maximum allowable NMAE in %% for pass/fail "
+                             "check (default: 5.0)")
 
     args = parser.parse_args()
 
@@ -112,6 +173,20 @@ def main() -> None:
         args.vh.write_text(vh_content)
         if not args.quiet:
             print(f"Emitted Verilog header to: {args.vh}")
+
+    if args.analyze:
+        metrics = compute_errors(weights, ternary)
+        if not args.quiet:
+            print()
+        print_error_report(metrics)
+        print()
+        if metrics["nmae_pct"] <= args.error_threshold:
+            print(f"PASS: NMAE {metrics['nmae_pct']:.4f}% ≤ "
+                  f"threshold {args.error_threshold}%")
+        else:
+            print(f"FAIL: NMAE {metrics['nmae_pct']:.4f}% > "
+                  f"threshold {args.error_threshold}%")
+            sys.exit(1)
 
 
 if __name__ == "__main__":
