@@ -280,8 +280,8 @@
         "No pipeline stalls or data loss over full test frame"
       ],
       "priority": 16,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Created sim/tb_upscaler_top.v with 12 self-checking tests covering: submodule connectivity, window_ready timing, CNN kernel connectivity, TMDS control codes during blanking, end-to-end pipeline data flow (384 DE cycles verified), TMDS DC balance bounded (+/-10), frame start reset, pixel_in_valid gating, async reset recovery, back-to-back frames, 3-channel grayscale consistency, LVDS output integrity. Added debug_tmds_r/g/b output ports to upscaler_top.v. Regression script: sim/run_tb_upscaler_top.sh. All 491 checks pass in Icarus Verilog 13.0.",
       "depends_on": [
         "US-024",
         "US-023"

@@ -92,6 +92,18 @@
        Clean iverilog -Wall -g2012 compilation + elaboration (143K .vvp).
        File: rtl/upscaler_top.v (new)
 
+2026-06-02  US-025  PASS  Created sim/tb_upscaler_top.v — full-chain integration testbench
+       12 self-checking tests: submodule connectivity, window_ready timing,
+       CNN kernel connectivity, TMDS control codes during blanking, end-to-end
+       pipeline data flow (384 DE cycles), TMDS DC balance (+/-10 bounded),
+       frame start reset, pixel_in_valid gating, async reset recovery,
+       back-to-back frames, 3-channel grayscale consistency, LVDS output
+       integrity. Added debug_tmds_r/g/b ports to upscaler_top.v.
+       Regression: sim/run_tb_upscaler_top.sh. All 491 checks pass in Icarus 13.0.
+       VCD: sim/tb_upscaler_top.vcd (1.0 MB).
+       Files: sim/tb_upscaler_top.v (new), sim/run_tb_upscaler_top.sh (new),
+       rtl/upscaler_top.v (updated)
+
 2026-06-02  US-023  PASS  TMDS subsystem timing closure analysis
         Synthesis: 191 T_LUT, 77 registers, 0 DSP, 0 BRAM on GW1NR-LV9QN88PC6/I5
         Created rtl/tmds_subsystem.v: TMDS subsystem wrapper (sync gen + 3x encoder
