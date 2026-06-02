@@ -76,9 +76,22 @@
        Files: rtl/tmds_serialiser.v (new), constraints/tang_nano_9k.cst (new), sim/gao_cells.v (new)
 
 2026-06-02  US-019  PASS  Verified zero-DSP synthesis for cnn_kernel_3x3.v
-        GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K part)
-        Placeholder weights: 1 LUT, 9 REG, 0 DSP
-        Non-zero weights (all ±1): 12 LUT, 84 ALU, 9 REG, 0 DSP
-        Zero multiplier/DSP inference warnings — ternary MAC maps to pure LUT logic
-        Regression: synth/run_synth_cnn_kernel.sh (5/5 checks pass, deterministic)
-        Files: synth/run_synth_cnn_kernel.sh (new), synth/*.v (synthesis test artifacts)
+         GowinSynthesis on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K part)
+         Placeholder weights: 1 LUT, 9 REG, 0 DSP
+         Non-zero weights (all ±1): 12 LUT, 84 ALU, 9 REG, 0 DSP
+         Zero multiplier/DSP inference warnings — ternary MAC maps to pure LUT logic
+         Regression: synth/run_synth_cnn_kernel.sh (5/5 checks pass, deterministic)
+         Files: synth/run_synth_cnn_kernel.sh (new), synth/*.v (synthesis test artifacts)
+
+2026-06-02  US-022  PASS  Implemented TMDS sync generation (1080p60 CTA-861)
+         Created rtl/sync_gen_1080p60.v: counters (h 0–2199, v 0–1124)
+         HSYNC=44px at h=2008–2051, VSYNC=5 lines at v=1084–1088
+         DE=1920×1080 active, all outputs registered
+         Testbench: sim/tb_sync_gen.v — 23 self-checking assertions
+         Verified: H_TOTAL=2200, H_SYNC=44, DE=1920/line, front porch=88
+         back porch=148, V_SYNC=5×2200=11000, frame=24750000ns
+         DE never overlaps sync, HSYNC toggles during VSYNC
+         Regression: sim/run_tb_sync_gen.sh (23/23 pass)
+         Icarus Verilog 13.0, VCD: sim/tb_sync_gen.vcd
+         Files: rtl/sync_gen_1080p60.v (new), sim/tb_sync_gen.v (new),
+         sim/run_tb_sync_gen.sh (new)
