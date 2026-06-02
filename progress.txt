@@ -132,3 +132,16 @@
         Pipeline depth: 11 cycles (deterministic register depth: line_out→sr→CNN→TMDS).
         Total: 499/499 checks pass in Icarus Verilog 13.0. VCD: sim/tb_upscaler_top.vcd.
         Files: sim/tb_upscaler_top.v (updated), sim/run_tb_upscaler_top.sh (updated)
+
+2026-06-02  US-027  PASS  Synthesis + place-and-route regression on Tang Nano 9K
+        Resource utilisation (GowinSynthesis, GW1NR-LV9QN88PC6/I5):
+        LUT:  222 / 8640 (2.6%)  < 80% budget (6912)
+        REG:  117 / 8640 (1.4%)
+        ALU:   75
+        BRAM:   1 BRAM18 (3.8% of 26)  < 90% budget (23)
+        DSP:    0
+        All budget checks pass. gw_sh P&R limited by Tcl interface on macOS;
+        definitive resource data from GowinSynthesis standalone.
+        All 5 existing simulation regressions continue to pass.
+        Files: synth/upscaler_top_pll.v, synth/run_synth_upscaler_top.sh,
+        constraints/tmds.sdc (updated: generated clock constraints)

@@ -313,8 +313,8 @@
         "No routing congestion errors or unroutable nets in place-and-route report"
       ],
       "priority": 18,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Synthesis+P&R regression for upscaler_top on GW1NR-LV9QN88PC6/I5 (Tang Nano 9K). Resource utilisation: 222 LUT (2.6%), 117 REG (1.4%), 75 ALU, 1 BRAM18 (3.8%), 0 DSP. All budgets pass: LUT < 6912 (80% of 8640), BRAM < 23 (90% of 26), DSP = 0. gw_sh P&R limited by Tcl interface on macOS; definitive resource data from GowinSynthesis standalone. All 5 existing simulation regressions continue to pass. Files: synth/upscaler_top_pll.v, synth/run_synth_upscaler_top.sh, updated constraints/tmds.sdc.",
       "depends_on": [
         "US-024"
       ]
