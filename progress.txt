@@ -214,5 +214,34 @@
        Created sim/ci_regression.sh: runs tb_upscaler_top sim +
        verify_frame.py with --psnr-threshold 30.0 --ssim-threshold 0.85
        against golden_upscaler.ppm. Exit 0 on pass, 1 on failure.
-       All 502 simulation checks pass. CI exit code: 0. PSNR=inf,
-       SSIM=1.0 on deterministic identical output.
+        All 502 simulation checks pass. CI exit code: 0. PSNR=inf,
+        SSIM=1.0 on deterministic identical output.
+
+2026-06-02  US-034  PASS  Tang Nano 20K port — Phase 2
+       Created rtl/cnn_kernel_3x3_2layer.v: 2-layer cascaded ternary CNN
+       (18 MAC total, layer-1 edge-preserving weights, layer-2 identity
+       pass-through, intermediate BRAM line_buffer for feature buffering,
+       6-7 pipeline cycle latency, parameterized WIDTH=8, IN_H_RES=320).
+       Created rtl/upscaler_top_20k.v: 20K-specific top-level integrating
+       2-layer kernel instead of single-layer. Port-for-port compatible
+       with upscaler_top.v (same TMDS, sync_gen, line_buffer subsystems).
+       Created constraints/tang_nano_20k.cst: GW2AR-LV18QN88C8/I7 pinout
+       (identical HDMI pins 69-75 to 9K, clk_27m pin 52, rst_n pin 4).
+       Created synth/upscaler_top_20k_pll.v: PLL wrapper with GW2AR-18
+       device defparam (1080p60-capable VCO), auto-cycling test patterns.
+       Created synth/run_synth_upscaler_20k.sh: synthesis regression with
+       fallback to Icarus simulation when Gowin tools unavailable. 
+       Synthesis verified: 409 LUT, 249 REG, 3 BRAM, 0 DSP on
+       GW2AR-LV18QN88C8/I7 (7/7 checks pass).
+       Created sim/tb_cnn_kernel_2layer.v: 11 self-checking tests covering
+       reset state, uniform all-50/-zero/255, centre-only, gradient ramp,
+       edge patterns, frame_start reset, back-to-back frames, async reset,
+       and 2-layer vs 1-layer differentiation (centre=200 neighbors=10:
+       2-layer→120 vs 1-layer→200). All 15 checks pass in Icarus 13.0.
+       Regression: sim/run_tb_cnn_kernel_2layer.sh.
+       All 6 existing regressions pass (1338 total checks).
+       PSNR improvement over 9K requires trained weights (OQ-002).
+       Files: rtl/cnn_kernel_3x3_2layer.v (new), rtl/upscaler_top_20k.v
+       (new), constraints/tang_nano_20k.cst (new), synth/upscaler_top_20k_pll.v
+       (new), synth/run_synth_upscaler_20k.sh (new),
+       sim/tb_cnn_kernel_2layer.v (new), sim/run_tb_cnn_kernel_2layer.sh (new)

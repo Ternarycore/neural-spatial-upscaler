@@ -1,0 +1,40 @@
+// CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0)
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+//
+// tang_nano_20k.cst — Physical constraints for Tang Nano 20K
+// Neural Spatial Upscaler Module — TernaryCore Edge AI Platform
+//
+// Gowin GW2AR-LV18QN88C8/I7 pin assignments.
+// HDMI TMDS output pins verified against Sipeed Tang Nano 20K
+// reference design and schematic.
+//
+// The Tang Nano 20K uses the same QFN88 package as the 9K with
+// identical HDMI pinout. Key differences:
+//   Device: GW2AR-18 (20,736 LUT4) vs GW1NR-9 (8,640 LUT4)
+//   PLL:   Higher VCO range supports 1080p60 TMDS FCLK=742.5 MHz
+//   BRAM:  828 Kbits (46 BRAM18) vs 468 Kbits (26 BRAM18)
+
+// ── Clock input (27 MHz onboard oscillator) ──
+IO_LOC "clk_27m" 52;
+IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// ── Reset (active-low, button) ──
+IO_LOC "rst_n" 4;
+IO_PORT "rst_n" PULL_MODE=UP;
+
+// ── TMDS differential outputs ──
+// Channel 2 (TX2): Blue out
+IO_LOC "tmds_d2_p" 75,74;
+IO_PORT "tmds_d2_p" PULL_MODE=NONE DRIVE=8;
+
+// Channel 1 (TX1): Green out
+IO_LOC "tmds_d1_p" 73,72;
+IO_PORT "tmds_d1_p" PULL_MODE=NONE DRIVE=8;
+
+// Channel 0 (TX0): Red out
+IO_LOC "tmds_d0_p" 71,70;
+IO_PORT "tmds_d0_p" PULL_MODE=NONE DRIVE=8;
+
+// TMDS clock channel
+IO_LOC "tmds_clk_p" 69,68;
+IO_PORT "tmds_clk_p" PULL_MODE=NONE DRIVE=8;
