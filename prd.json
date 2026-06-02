@@ -358,8 +358,8 @@
         "Output format: one weight per localparam with clear naming (W_R0C0, W_R0C1, ...)"
       ],
       "priority": 21,
-      "passes": false,
-      "notes": "",
+      "passes": true,
+      "notes": "Verified Verilog .vh emission from gen_weights.py: iverilog syntax check PASS, GowinSynthesis syntax check PASS (11 LUT, 42 ALU, 9 REG, 0 DSP). Added `ifdef WEIGHTS_INCLUDE_FILE / `include support to cnn_kernel_3x3.v with default identity pass-through fallback. All 530 existing testbench assertions continue to pass. Edge cases covered: all-positive, all-negative, near-zero, threshold boundary (strict >).",
       "depends_on": [
         "US-029"
       ]

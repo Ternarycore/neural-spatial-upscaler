@@ -28,15 +28,22 @@ module cnn_kernel_3x3 #(
     //   -2'sd1 = -1  (2'sb11)
     //
     // Row-major order: W_R0C0 is top-left, W_R2C2 is bottom-right.
-    localparam signed [1:0] W_R0C0 = 2'sd0;
-    localparam signed [1:0] W_R0C1 = 2'sd0;
-    localparam signed [1:0] W_R0C2 = 2'sd0;
-    localparam signed [1:0] W_R1C0 = 2'sd0;
-    localparam signed [1:0] W_R1C1 = 2'sd1;  // centre tap = +1 (identity pass-through placeholder)
-    localparam signed [1:0] W_R1C2 = 2'sd0;
-    localparam signed [1:0] W_R2C0 = 2'sd0;
-    localparam signed [1:0] W_R2C1 = 2'sd0;
-    localparam signed [1:0] W_R2C2 = 2'sd0;
+    // When WEIGHTS_INCLUDE_FILE is defined, loads weights from the
+    // .vh file produced by scripts/gen_weights.py.  Otherwise falls
+    // back to the identity pass-through placeholder (centre tap = +1).
+    `ifdef WEIGHTS_INCLUDE_FILE
+        `include `WEIGHTS_INCLUDE_FILE
+    `else
+        localparam signed [1:0] W_R0C0 = 2'sd0;
+        localparam signed [1:0] W_R0C1 = 2'sd0;
+        localparam signed [1:0] W_R0C2 = 2'sd0;
+        localparam signed [1:0] W_R1C0 = 2'sd0;
+        localparam signed [1:0] W_R1C1 = 2'sd1;  // centre tap = +1 (identity pass-through placeholder)
+        localparam signed [1:0] W_R1C2 = 2'sd0;
+        localparam signed [1:0] W_R2C0 = 2'sd0;
+        localparam signed [1:0] W_R2C1 = 2'sd0;
+        localparam signed [1:0] W_R2C2 = 2'sd0;
+    `endif
 
     // US-016: Nine ternary_mac instances — one per kernel position.
     // Row-major order matching pixel_window[8:0] and localparam weights.

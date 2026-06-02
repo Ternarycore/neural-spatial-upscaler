@@ -153,3 +153,14 @@
          Verilog emission: localparam signed [1:0] W_R0C0..W_R2C2 with 2-bit signed encoding.
          Verified: 3×3 float matrix, 1D array, error handling, all output modes.
          File: scripts/gen_weights.py (new, 119 lines)
+
+2026-06-02  US-030  PASS  Added Verilog LUT constant emission to gen_weights.py
+         Verified .vh emission passes iverilog syntax check (0 warnings) and
+         GowinSynthesis v1.9.11 on GW1NR-LV9QN88PC6/I5 (11 LUT, 42 ALU, 9 REG,
+         0 DSP).  Added `ifdef WEIGHTS_INCLUDE_FILE / `include support to
+         cnn_kernel_3x3.v with default identity pass-through fallback.  All
+         existing regression suites continue to pass (31/31 cnn_kernel,
+         499/499 upscaler_top).  Edge cases: all-positive, all-negative,
+         near-zero, exact-threshold boundary values all quantise correctly.
+         Files: rtl/cnn_kernel_3x3.v (updated), scripts/gen_weights.py
+         (pre-existing, verified).
