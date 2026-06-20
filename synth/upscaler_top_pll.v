@@ -7,11 +7,12 @@
 // Wraps upscaler_top with a Gowin PLLVR that generates pixel clock
 // (clk_px) and TMDS fast clock (clk_tmds) from the 27 MHz oscillator.
 //
-// For Tang Nano 9K (GW1NR-9 speed grade -6):
+// For Tang Nano 9K (GW1NR-9C speed grade -6):
 //   Target: 720p60 → PCLK=74.25 MHz, FCLK=371.25 MHz
-//   VCO = 27 * 55 / 4 = 371.25 MHz  (within 400-800 MHz VCO range)
-//   CLKOUT  (FCLK) = VCO / 1 = 371.25 MHz
-//   CLKOUTD (PCLK) = VCO / 5 = 74.25 MHz (DYN_SDIV_SEL=5)
+//   rPLL: IDIV_SEL=3, FBDIV_SEL=54 → CLKOUT = 27*(54+1)/(3+1) = 371.25 MHz (FCLK)
+//         ODIV_SEL=2 → VCO = CLKOUT*2 = 742.5 MHz (within 400–1200 MHz range)
+//   PCLK = CLKOUT/5 = 74.25 MHz, derived via a SEPARATE CLKDIV (DIV_MODE="5"),
+//   because the rPLL SDIV path supports only EVEN dividers (/5 is odd).
 //
 // Drives pixel_in with a free-running counter to prevent synthesis
 // from optimizing away the datapath logic.  Leave debug outputs
@@ -45,7 +46,7 @@ module upscaler_top_pll (
     rPLL u_pll (
         .CLKOUT   (clk_tmds),
         .CLKOUTP  (),
-        .CLKOUTD  (clk_px),
+        .CLKOUTD  (),
         .CLKOUTD3 (),
         .LOCK     (pll_lock),
         .CLKIN    (clk_27m),
@@ -62,11 +63,11 @@ module upscaler_top_pll (
 
     defparam u_pll.FCLKIN          = "27";
     defparam u_pll.DYN_IDIV_SEL    = "false";
-    defparam u_pll.IDIV_SEL        = 4;
+    defparam u_pll.IDIV_SEL        = 3;
     defparam u_pll.DYN_FBDIV_SEL   = "false";
-    defparam u_pll.FBDIV_SEL       = 55;
+    defparam u_pll.FBDIV_SEL       = 54;
     defparam u_pll.DYN_ODIV_SEL    = "false";
-    defparam u_pll.ODIV_SEL        = 1;
+    defparam u_pll.ODIV_SEL        = 2;
     defparam u_pll.PSDA_SEL        = "0100";
     defparam u_pll.DYN_DA_EN       = "false";
     defparam u_pll.DUTYDA_SEL      = "1000";
@@ -78,10 +79,20 @@ module upscaler_top_pll (
     defparam u_pll.CLKOUT_BYPASS   = "false";
     defparam u_pll.CLKOUTP_BYPASS  = "false";
     defparam u_pll.CLKOUTD_BYPASS  = "false";
-    defparam u_pll.DYN_SDIV_SEL    = 5;
+    defparam u_pll.DYN_SDIV_SEL    = 2;
     defparam u_pll.CLKOUTD_SRC     = "CLKOUT";
     defparam u_pll.CLKOUTD3_SRC    = "CLKOUT";
-    defparam u_pll.DEVICE          = "GW1NR-9";
+    defparam u_pll.DEVICE          = "GW1NR-9C";
+
+    // ── CLKDIV: pixel clock = CLKOUT / 5 (odd divide; rPLL SDIV is even-only) ──
+    CLKDIV u_clkdiv (
+        .CLKOUT (clk_px),
+        .HCLKIN (clk_tmds),
+        .RESETN (pll_lock),
+        .CALIB  (1'b0)
+    );
+    defparam u_clkdiv.DIV_MODE = "5";
+    defparam u_clkdiv.GSREN    = "false";
 
     // ── Internal reset (gated by PLL lock) ──
     wire int_rst_n;
@@ -199,16 +210,16 @@ module upscaler_top_pll (
         .WIDTH    (8),
         .IN_H_RES (320),
         .IN_V_RES (240),
-        .H_ACTIVE (1920),
-        .H_FRONT  (88),
-        .H_SYNC   (44),
-        .H_BACK   (148),
-        .H_TOTAL  (2200),
-        .V_ACTIVE (1080),
-        .V_FRONT  (4),
+        .H_ACTIVE (1280),
+        .H_FRONT  (110),
+        .H_SYNC   (40),
+        .H_BACK   (220),
+        .H_TOTAL  (1650),
+        .V_ACTIVE (720),
+        .V_FRONT  (5),
         .V_SYNC   (5),
-        .V_BACK   (36),
-        .V_TOTAL  (1125)
+        .V_BACK   (20),
+        .V_TOTAL  (750)
     ) u_top (
         .clk_px         (clk_px),
         .clk_tmds       (clk_tmds),

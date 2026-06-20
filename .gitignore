@@ -6,3 +6,4 @@ AGENTS.md
 sim/*.vvp
 sim/*.vcd
 sim/output_frame.ppm
+_pll_build/

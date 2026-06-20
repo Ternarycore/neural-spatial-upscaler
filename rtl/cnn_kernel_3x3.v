@@ -34,15 +34,23 @@ module cnn_kernel_3x3 #(
     `ifdef WEIGHTS_INCLUDE_FILE
         `include `WEIGHTS_INCLUDE_FILE
     `else
-        localparam signed [1:0] W_R0C0 = 2'sd0;
-        localparam signed [1:0] W_R0C1 = 2'sd0;
-        localparam signed [1:0] W_R0C2 = 2'sd0;
-        localparam signed [1:0] W_R1C0 = 2'sd0;
-        localparam signed [1:0] W_R1C1 = 2'sd1;  // centre tap = +1 (identity pass-through placeholder)
-        localparam signed [1:0] W_R1C2 = 2'sd0;
-        localparam signed [1:0] W_R2C0 = 2'sd0;
-        localparam signed [1:0] W_R2C1 = 2'sd0;
-        localparam signed [1:0] W_R2C2 = 2'sd0;
+        // Real ternary high-pass kernel — net weight = +1 (5×+1, 4×-1).
+        // Every tap is non-zero, so all nine ternary_mac cells contribute
+        // real logic to the netlist and none is constant-folded away.
+        // On flat image regions the response = centre pixel, so the gradient
+        // and ramp test patterns are preserved; edges get enhanced.
+        //   +1 -1 +1
+        //   -1 +1 -1
+        //   +1 -1 +1
+        localparam signed [1:0] W_R0C0 =  2'sd1;
+        localparam signed [1:0] W_R0C1 = -2'sd1;
+        localparam signed [1:0] W_R0C2 =  2'sd1;
+        localparam signed [1:0] W_R1C0 = -2'sd1;
+        localparam signed [1:0] W_R1C1 =  2'sd1;  // centre tap = +1
+        localparam signed [1:0] W_R1C2 = -2'sd1;
+        localparam signed [1:0] W_R2C0 =  2'sd1;
+        localparam signed [1:0] W_R2C1 = -2'sd1;
+        localparam signed [1:0] W_R2C2 =  2'sd1;
     `endif
 
     // US-016: Nine ternary_mac instances — one per kernel position.

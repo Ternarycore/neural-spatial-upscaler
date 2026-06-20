@@ -5,18 +5,15 @@
 # Neural Spatial Upscaler Module — TernaryCore Edge AI Platform
 #
 # Input clock: 27 MHz onboard oscillator (pin 52)
-# PLL generates:
-#   clk_px   = 74.25 MHz (720p60 pixel clock)
-#   clk_tmds = 371.25 MHz (5x pixel clock for OSER10 FCLK)
-# PLL parameters: FCLKIN=27, IDIV=4, FBDIV=55, ODIV=1
-# VCO = 27 * 55 / 4 = 371.25 MHz
+# Clock tree (720p60):
+#   rPLL  : IDIV_SEL=3, FBDIV_SEL=54, ODIV_SEL=2
+#           CLKOUT = 27 * (54+1)/(3+1) = 371.25 MHz  -> clk_tmds (OSER10 FCLK)
+#           VCO    = CLKOUT * 2 = 742.5 MHz (in 400-1200 MHz range)
+#   CLKDIV: DIV_MODE="5"  ->  clk_px = CLKOUT/5 = 74.25 MHz (pixel clock)
+#
+# Only the 27 MHz primary input is constrained here; Gowin's timing engine
+# automatically derives the rPLL CLKOUT and CLKDIV pixel clock from the
+# primitive parameters. (The previous CLKOUTD-based generated clocks were
+# removed — the odd /5 pixel divide now comes from a dedicated CLKDIV.)
 
-create_clock -name clk_27m -period 37.037 [get_ports clk_27m]
-
-# PLL-generated clocks for 720p60
-# PLL: FCLKIN=27, IDIV_SEL=4, FBDIV_SEL=55, ODIV_SEL=1, DYN_SDIV_SEL=5
-# VCO = 27 * 55 / 4 = 371.25 MHz
-# CLKOUT  = VCO / 1 = 371.25 MHz (clk_tmds, drives CLKOUTD source)
-# CLKOUTD = VCO / 5 = 74.25 MHz  (clk_px via DYN_SDIV_SEL=5)
-create_generated_clock -name clk_px   -source [get_ports clk_27m] -divide_by 5 [get_nets {u_pll/CLKOUTD}]
-create_generated_clock -name clk_tmds -source [get_ports clk_27m]                 [get_nets {u_pll/CLKOUT}]
+create_clock -name clk_27m -period 37.037 [get_ports {clk_27m}]
