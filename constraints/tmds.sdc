@@ -17,3 +17,11 @@
 # removed — the odd /5 pixel divide now comes from a dedicated CLKDIV.)
 
 create_clock -name clk_27m -period 37.037 [get_ports {clk_27m}]
+
+# Explicit generated clocks so the OSER10 serializer path is STA-constrained.
+# (Gowin also auto-derives these from the rPLL/CLKDIV primitives; defining them
+#  formally constrains timing and silences the TA1132 "clock not created" note.)
+#   clk_tmds = 27 MHz * 55/4 = 371.25 MHz  (rPLL CLKOUT, OSER10 FCLK)
+#   clk_px   = clk_tmds / 5  = 74.25 MHz   (CLKDIV /5, pixel clock)
+create_generated_clock -name clk_tmds -source [get_ports {clk_27m}] -multiply_by 55 -divide_by 4 [get_pins {u_pll/CLKOUT}]
+create_generated_clock -name clk_px -source [get_pins {u_pll/CLKOUT}] -divide_by 5 [get_pins {u_clkdiv/CLKOUT}]

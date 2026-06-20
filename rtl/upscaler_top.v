@@ -201,8 +201,13 @@ module upscaler_top #(
         .de    (de)
     );
 
+    // DVI: only TMDS channel 0 (d0, pins 71/70) carries HSYNC/VSYNC during the
+    // blanking/control period; channels 1 and 2 carry the null control token.
+    // Encoder control index is {C1,C0} = {VSYNC, HSYNC}; 720p60 = positive sync,
+    // so no inversion. (Was {~hsync,~vsync} on ALL channels — H/V swapped +
+    // inverted + driven on every channel, which breaks monitor sync lock.)
     wire [1:0] ctl;
-    assign ctl = {~hsync, ~vsync};
+    assign ctl = {vsync, hsync};
 
     // ── RGB pixel mux: kernel output when DE=1, else black ──
     wire [WIDTH-1:0] pixel_r;
@@ -232,7 +237,7 @@ module upscaler_top #(
         .rst_n    (rst_n),
         .pixel_in (pixel_g),
         .de_in    (de),
-        .ctl_in   (ctl),
+        .ctl_in   (2'b00),
         .tmds_out (tmds_par_g)
     );
 
@@ -241,7 +246,7 @@ module upscaler_top #(
         .rst_n    (rst_n),
         .pixel_in (pixel_b),
         .de_in    (de),
-        .ctl_in   (ctl),
+        .ctl_in   (2'b00),
         .tmds_out (tmds_par_b)
     );
 
