@@ -8,25 +8,18 @@
 // (cnn_kernel_3x3_2layer) and a Gowin rPLL that generates pixel
 // clock and TMDS fast clock from the 27 MHz oscillator.
 //
-// For Tang Nano 20K (GW2AR-18 speed grade -7):
-//   Target: 1080p60 → PCLK=148.5 MHz, FCLK=742.5 MHz
-//   VCO = 27 * 55 / 2 = 742.5 MHz  (within 400-1200 MHz VCO range)
-//   CLKOUT  (FCLK) = VCO / 1 = 742.5 MHz
-//   CLKOUTD (PCLK) = VCO / 5 = 148.5 MHz (DYN_SDIV_SEL=5)
-//
-// The GW2AR-18 PLL supports VCO up to 1200 MHz, enabling 1080p60
-// TMDS timing that the GW1NR-9 (VCO max 800 MHz) cannot reach.
-//
-// Falls back to 720p60 if synthesis timing fails at 1080p60:
-//   VCO = 27 * 55 / 4 = 371.25 MHz  (400 MHz < VCO < 800 MHz)
-//   CLKOUT  (FCLK) = VCO / 1 = 371.25 MHz
-//   CLKOUTD (PCLK) = VCO / 5 = 74.25 MHz
+// For Tang Nano 20K (GW2AR-18 speed grade -7), 720p60:
+//   rPLL: IDIV_SEL=3, FBDIV_SEL=54 -> CLKOUT = 27*55/4 = 371.25 MHz (TMDS FCLK)
+//         ODIV_SEL=2 -> VCO = 742.5 MHz (within 400-1200 MHz range)
+//   PCLK = CLKOUT/5 = 74.25 MHz via a dedicated CLKDIV (DIV_MODE="5"),
+//   because the rPLL SDIV path supports only even dividers (/5 is odd).
+//   TMDS out is TRUE LVDS (TLVDS_OBUF) on LVDS25 pins 33-40; clk_27m on pin 4.
+//   (1080p60 later: retune rPLL to 742.5 MHz FCLK / 148.5 MHz PCLK.)
 
 `default_nettype none
 
 module upscaler_top_20k_pll (
     input  wire   clk_27m,
-    input  wire   rst_n,
     output wire   tmds_d0_p,
     output wire   tmds_d0_n,
     output wire   tmds_d1_p,
@@ -50,7 +43,7 @@ module upscaler_top_20k_pll (
     rPLL u_pll (
         .CLKOUT   (clk_tmds),
         .CLKOUTP  (),
-        .CLKOUTD  (clk_px),
+        .CLKOUTD  (),
         .CLKOUTD3 (),
         .LOCK     (pll_lock),
         .CLKIN    (clk_27m),
@@ -67,11 +60,11 @@ module upscaler_top_20k_pll (
 
     defparam u_pll.FCLKIN          = "27";
     defparam u_pll.DYN_IDIV_SEL    = "false";
-    defparam u_pll.IDIV_SEL        = 4;
+    defparam u_pll.IDIV_SEL        = 3;
     defparam u_pll.DYN_FBDIV_SEL   = "false";
-    defparam u_pll.FBDIV_SEL       = 55;
+    defparam u_pll.FBDIV_SEL       = 54;
     defparam u_pll.DYN_ODIV_SEL    = "false";
-    defparam u_pll.ODIV_SEL        = 1;
+    defparam u_pll.ODIV_SEL        = 2;
     defparam u_pll.PSDA_SEL        = "0100";
     defparam u_pll.DYN_DA_EN       = "false";
     defparam u_pll.DUTYDA_SEL      = "1000";
@@ -83,14 +76,24 @@ module upscaler_top_20k_pll (
     defparam u_pll.CLKOUT_BYPASS   = "false";
     defparam u_pll.CLKOUTP_BYPASS  = "false";
     defparam u_pll.CLKOUTD_BYPASS  = "false";
-    defparam u_pll.DYN_SDIV_SEL    = 5;
+    defparam u_pll.DYN_SDIV_SEL    = 2;
     defparam u_pll.CLKOUTD_SRC     = "CLKOUT";
     defparam u_pll.CLKOUTD3_SRC    = "CLKOUT";
-    defparam u_pll.DEVICE          = "GW2AR-18";
+    defparam u_pll.DEVICE          = "GW2AR-18C";
 
-    // ── Internal reset (gated by PLL lock) ──
+    // ── CLKDIV: pixel clock = CLKOUT / 5 (odd divide; rPLL SDIV is even-only) ──
+    CLKDIV u_clkdiv (
+        .CLKOUT (clk_px),
+        .HCLKIN (clk_tmds),
+        .RESETN (pll_lock),
+        .CALIB  (1'b1)
+    );
+    defparam u_clkdiv.DIV_MODE = "5";
+    defparam u_clkdiv.GSREN    = "false";
+
+    // ── Internal reset (from PLL lock; no external reset pin required) ──
     wire int_rst_n;
-    assign int_rst_n = rst_n & pll_lock;
+    assign int_rst_n = pll_lock;
 
     // ── Hardware test pattern generator ──
     // Auto-cycling patterns for HW validation (~2s per pattern).
@@ -187,16 +190,16 @@ module upscaler_top_20k_pll (
         .WIDTH    (8),
         .IN_H_RES (320),
         .IN_V_RES (240),
-        .H_ACTIVE (1920),
-        .H_FRONT  (88),
-        .H_SYNC   (44),
-        .H_BACK   (148),
-        .H_TOTAL  (2200),
-        .V_ACTIVE (1080),
-        .V_FRONT  (4),
+        .H_ACTIVE (1280),
+        .H_FRONT  (110),
+        .H_SYNC   (40),
+        .H_BACK   (220),
+        .H_TOTAL  (1650),
+        .V_ACTIVE (720),
+        .V_FRONT  (5),
         .V_SYNC   (5),
-        .V_BACK   (36),
-        .V_TOTAL  (1125)
+        .V_BACK   (20),
+        .V_TOTAL  (750)
     ) u_top (
         .clk_px         (clk_px),
         .clk_tmds       (clk_tmds),

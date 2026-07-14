@@ -50,15 +50,18 @@ module cnn_kernel_3x3_2layer #(
     `ifdef L1_WEIGHTS_FILE
         `include `L1_WEIGHTS_FILE
     `else
-        localparam signed [1:0] L1_W_R0C0 = -2'sd1;
+        // Net weight = +1 (5x +1, 4x -1): flat regions pass through (image
+        // preserved) instead of the edge kernel that summed to -7 and clamped
+        // flats to black. All nine taps non-zero -> real logic, none swept.
+        localparam signed [1:0] L1_W_R0C0 =  2'sd1;
         localparam signed [1:0] L1_W_R0C1 = -2'sd1;
-        localparam signed [1:0] L1_W_R0C2 = -2'sd1;
+        localparam signed [1:0] L1_W_R0C2 =  2'sd1;
         localparam signed [1:0] L1_W_R1C0 = -2'sd1;
         localparam signed [1:0] L1_W_R1C1 =  2'sd1;
         localparam signed [1:0] L1_W_R1C2 = -2'sd1;
-        localparam signed [1:0] L1_W_R2C0 = -2'sd1;
+        localparam signed [1:0] L1_W_R2C0 =  2'sd1;
         localparam signed [1:0] L1_W_R2C1 = -2'sd1;
-        localparam signed [1:0] L1_W_R2C2 = -2'sd1;
+        localparam signed [1:0] L1_W_R2C2 =  2'sd1;
     `endif
 
     // ── Layer 2 ternary weights ──

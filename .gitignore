@@ -7,3 +7,5 @@ sim/*.vvp
 sim/*.vcd
 sim/output_frame.ppm
 _pll_build/
+_20k_build/
+_20k_1080p_build/

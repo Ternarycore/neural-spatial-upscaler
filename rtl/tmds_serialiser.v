@@ -22,7 +22,8 @@
 `default_nettype none
 
 module tmds_serialiser #(
-    parameter WIDTH = 10
+    parameter WIDTH = 10,
+    parameter OBUF_TYPE = "ELVDS"   // "ELVDS" (9K emulated LVDS) | "TLVDS" (20K true LVDS)
 ) (
     input  wire                clk_px,
     input  wire                clk_tmds,
@@ -54,11 +55,14 @@ module tmds_serialiser #(
         .RESET  (reset_oser)
     );
 
-    ELVDS_OBUF u_elvds (
-        .I  (serial_out),
-        .O  (serial_out_p),
-        .OB (serial_out_n)
-    );
+    // Output buffer: emulated LVDS (9K) or true LVDS (20K), per OBUF_TYPE.
+    generate
+        if (OBUF_TYPE == "TLVDS") begin : g_tlvds
+            TLVDS_OBUF u_obuf (.I(serial_out), .O(serial_out_p), .OB(serial_out_n));
+        end else begin : g_elvds
+            ELVDS_OBUF u_obuf (.I(serial_out), .O(serial_out_p), .OB(serial_out_n));
+        end
+    endgenerate
 
 endmodule
 

@@ -193,8 +193,11 @@ module upscaler_top_20k #(
         .de    (de)
     );
 
+    // DVI: HSYNC/VSYNC control only on TMDS channel 0 (d0); channels 1/2 get the
+    // null control token (2'b00). Index {C1,C0}={VSYNC,HSYNC}, positive polarity
+    // for 720p60. (Was {~hsync,~vsync} on all channels — swapped/inverted/mis-driven.)
     wire [1:0] ctl;
-    assign ctl = {~hsync, ~vsync};
+    assign ctl = {vsync, hsync};
 
     // ── RGB pixel mux: kernel output when DE=1, else black ──
     wire [WIDTH-1:0] pixel_r;
@@ -205,77 +208,32 @@ module upscaler_top_20k #(
     assign pixel_g = de ? kernel_out : {WIDTH{1'b0}};
     assign pixel_b = de ? kernel_out : {WIDTH{1'b0}};
 
-    // ── 3× TMDS encoder ──
-    wire [9:0] tmds_par_r;
-    wire [9:0] tmds_par_g;
-    wire [9:0] tmds_par_b;
-
-    tmds_encoder #(.WIDTH(WIDTH)) u_enc_r (
-        .clk      (clk_px),
-        .rst_n    (rst_n),
-        .pixel_in (pixel_r),
-        .de_in    (de),
-        .ctl_in   (ctl),
-        .tmds_out (tmds_par_r)
+    // ── Gowin DVI_TX IP: full, compliant DVI transmitter (TMDS 8b/10b encode +
+    //    guard bands / preamble + OSER10 10:1 serialise + true-LVDS output).
+    //    Replaces the minimal custom encoder/serialiser so strict displays
+    //    (real TVs/monitors) get a solid lock. Fed our CNN RGB + sync_gen sync.
+    //    O_tmds_data_p[2:0] = {red(ch2), green(ch1), blue(ch0)}; blue = ch0
+    //    carries HSYNC/VSYNC and maps to tmds_d0 (pins 35/36).
+    DVI_TX_Top u_dvi_tx (
+        .I_rst_n       (rst_n),
+        .I_serial_clk  (clk_tmds),
+        .I_rgb_clk     (clk_px),
+        .I_rgb_vs      (vsync),
+        .I_rgb_hs      (hsync),
+        .I_rgb_de      (de),
+        .I_rgb_r       (pixel_r),
+        .I_rgb_g       (pixel_g),
+        .I_rgb_b       (pixel_b),
+        .O_tmds_clk_p  (tmds_clk_p),
+        .O_tmds_clk_n  (tmds_clk_n),
+        .O_tmds_data_p ({tmds_d2_p, tmds_d1_p, tmds_d0_p}),
+        .O_tmds_data_n ({tmds_d2_n, tmds_d1_n, tmds_d0_n})
     );
 
-    tmds_encoder #(.WIDTH(WIDTH)) u_enc_g (
-        .clk      (clk_px),
-        .rst_n    (rst_n),
-        .pixel_in (pixel_g),
-        .de_in    (de),
-        .ctl_in   (ctl),
-        .tmds_out (tmds_par_g)
-    );
-
-    tmds_encoder #(.WIDTH(WIDTH)) u_enc_b (
-        .clk      (clk_px),
-        .rst_n    (rst_n),
-        .pixel_in (pixel_b),
-        .de_in    (de),
-        .ctl_in   (ctl),
-        .tmds_out (tmds_par_b)
-    );
-
-    // ── 3× TMDS serialiser ──
-    tmds_serialiser #(.WIDTH(10)) u_ser_r (
-        .clk_px      (clk_px),
-        .clk_tmds    (clk_tmds),
-        .rst_n       (rst_n),
-        .parallel_in (tmds_par_r),
-        .serial_out_p(tmds_d0_p),
-        .serial_out_n(tmds_d0_n)
-    );
-
-    tmds_serialiser #(.WIDTH(10)) u_ser_g (
-        .clk_px      (clk_px),
-        .clk_tmds    (clk_tmds),
-        .rst_n       (rst_n),
-        .parallel_in (tmds_par_g),
-        .serial_out_p(tmds_d1_p),
-        .serial_out_n(tmds_d1_n)
-    );
-
-    tmds_serialiser #(.WIDTH(10)) u_ser_b (
-        .clk_px      (clk_px),
-        .clk_tmds    (clk_tmds),
-        .rst_n       (rst_n),
-        .parallel_in (tmds_par_b),
-        .serial_out_p(tmds_d2_p),
-        .serial_out_n(tmds_d2_n)
-    );
-
-    // ── Debug: expose parallel TMDS symbols for testbench verification ──
-    assign debug_tmds_r = tmds_par_r;
-    assign debug_tmds_g = tmds_par_g;
-    assign debug_tmds_b = tmds_par_b;
-
-    // ── TMDS clock output (direct LVDS, no serialiser) ──
-    ELVDS_OBUF u_tmds_clk (
-        .I  (clk_px),
-        .O  (tmds_clk_p),
-        .OB (tmds_clk_n)
-    );
+    // debug_tmds_* are unused with the DVI_TX IP driving the output.
+    assign debug_tmds_r = 10'd0;
+    assign debug_tmds_g = 10'd0;
+    assign debug_tmds_b = 10'd0;
 
 endmodule
 
