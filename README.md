@@ -93,8 +93,15 @@ prd.json                 — Product requirements (Ralph implementation spec)
 
 ## License
 
-CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S v2).
+Neural Spatial Upscaler is **dual-licensed**.
 
-This is the hardware equivalent of the GPL: all modifications and products built from this design must remain available under the same terms. See [LICENSE](./LICENSE) for the full text.
+**Open source — CERN Open Hardware Licence v2, Strongly Reciprocal (CERN-OHL-S v2):** the hardware equivalent of the GPL — all modifications and products built from this design must remain available under the same terms. See [LICENSE](./LICENSE). `SPDX-License-Identifier: CERN-OHL-S-2.0`
 
-SPDX-License-Identifier: `CERN-OHL-S-2.0`
+**Commercial:** if CERN-OHL-S reciprocity does not fit your product (e.g. combining this core with proprietary RTL in a closed bitstream), a commercial license is available from TernaryCore, Inc. — **licensing@ternarycore.io**.
+
+Copyright © 2026 **TernaryCore, Inc.**, sole copyright holder, which reserves the right to license this work under terms other than CERN-OHL-S, including proprietary terms.
+
+### Contributing
+
+Contributions are accepted under the [Contributor License Agreement](CLA.md), which keeps the project both open and commercially licensable while you retain copyright. PRs without an agreed CLA cannot be merged.
+
